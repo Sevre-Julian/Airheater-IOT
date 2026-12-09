@@ -1,0 +1,62 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "Oversikt"; }
+
+<form method="get" class="filters">
+    <label>Prosess
+        <select name="process">
+            @foreach (var p in Model.ProcessNames)
+            {
+                <option value="@p" selected="@(p == Model.Process)">@p</option>
+            }
+        </select>
+    </label>
+    <label>Tidsvindu
+        <select name="minutes">
+            @foreach (var m in IndexModel.AllowedMinutes)
+            {
+                <option value="@m" selected="@(m == Model.Minutes)">@(m < 60 ? $"{m} min" : $"{m / 60} t")</option>
+            }
+        </select>
+    </label>
+    <button type="submit">Vis</button>
+</form>
+
+@if (Model.Latest is null)
+{
+    <p class="muted">Ingen data i valgt tidsvindu. Kjører kontroll- og databaseapplikasjonen?</p>
+}
+else
+{
+    var l = Model.Latest;
+    <section class="cards">
+        <div class="card"><div class="label">Temperatur (filtrert)</div><div class="value">@l.TemperatureFiltered.ToString("0.00") °C</div></div>
+        <div class="card"><div class="label">Setpunkt</div><div class="value">@l.Setpoint.ToString("0.00") °C</div></div>
+        <div class="card"><div class="label">Pådrag u</div><div class="value">@l.ControlSignal.ToString("0.00") V</div></div>
+        <div class="card"><div class="label">Modus</div><div class="value">@(l.OperatingMode == 1 ? "Auto" : "Manuell")</div></div>
+        <div class="card"><div class="label">Sist oppdatert (UTC)</div><div class="value small">@l.TimeUtc.ToString("HH:mm:ss")</div></div>
+    </section>
+
+    <section class="panel">
+        <canvas id="tempChart" height="110"
+                data-process="@Model.Process" data-minutes="@Model.Minutes"></canvas>
+    </section>
+
+    @if (Model.Stats is { } s)
+    {
+        <section class="panel">
+            <h2>Statistikk (@Model.Minutes min)</h2>
+            <table>
+                <tr><th>Antall målinger</th><td>@s.Count</td></tr>
+                <tr><th>Min / maks temperatur</th><td>@s.Min.ToString("0.00") / @s.Max.ToString("0.00") °C</td></tr>
+                <tr><th>Middeltemperatur</th><td>@s.Mean.ToString("0.00") °C</td></tr>
+                <tr><th>Middel |avvik fra setpunkt|</th><td>@s.MeanAbsError.ToString("0.00") °C</td></tr>
+            </table>
+        </section>
+    }
+}
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script> @* Chart.js 4.4.1 (MIT), servert lokalt – ingen CDN-avhengighet *@
+    <script src="~/js/site.js" asp-append-version="true"></script>
+}

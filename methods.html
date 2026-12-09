@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Air heater temperature control on Raspberry Pi with Modbus TCP, Azure SQL and an ASP.NET Core monitoring dashboard.">
+<title>2 Materials and Methods | Air Heater IIoT System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">Air Heater IIoT <span>Control &amp; Monitoring</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="methods.html" aria-current="page">Methods</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="demo.html">Live demo</a></li>
+        <li><a href="code.html">Source code</a></li>
+        <li><a href="discussions.html">Discussions</a></li>
+        <li><a href="conclusions.html">Conclusions</a></li>
+        <li><a href="references.html">References</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+<h1 class="page-title">2 Materials and Methods</h1>
+<p class="lead">How the system is built, from the process model up to the cloud deployment.</p>
+
+<nav class="toc" aria-label="On this page">
+  <strong>On this page</strong>
+  <ol>
+    <li><a href="#architecture">System architecture</a></li>
+    <li><a href="#model">Process model and simulator</a></li>
+    <li><a href="#tuning">Frequency response and controller tuning</a></li>
+    <li><a href="#control-app">Control application on the Raspberry Pi</a></li>
+    <li><a href="#modbus">Modbus TCP as middleware</a></li>
+    <li><a href="#db-app">Database application</a></li>
+    <li><a href="#database">Database design (ER diagram)</a></li>
+    <li><a href="#webapp">Web application</a></li>
+    <li><a href="#deployment">Deployment in Microsoft Azure</a></li>
+    <li><a href="#materials">Hardware and software</a></li>
+  </ol>
+</nav>
+
+<section id="architecture">
+  <h2>2.1 System architecture</h2>
+  <p>The system is split into network zones, following the zone-and-conduit idea in IEC&nbsp;62443 <a class="cite" href="references.html#ref-iec62443">[8]</a>. Control runs in the control zone and never depends on the cloud. Each conduit between zones uses one protocol, one direction where possible and its own credentials. The <a href="index.html#sketch">simplified sketch</a> on the front page shows the same flow at a higher level.</p>
+  <figure>
+    <svg viewBox="0 0 1000 460" role="img" aria-labelledby="arch-t arch-d" xmlns="http://www.w3.org/2000/svg">
+      <title id="arch-t">Detailed system architecture</title>
+      <desc id="arch-d">Control zone on Raspberry Pi with process, filter, PI controller and Modbus server; PC with database application; Azure with SQL database and App Service; browser on the internet.</desc>
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2733"/></marker>
+      </defs>
+      <style>
+        .zn{stroke:none}
+        .bx{fill:#fff;stroke:#0b5cad;stroke-width:1.8}
+        .tt{font:600 15px 'Segoe UI',Arial,sans-serif;fill:#1d2733;text-anchor:middle}
+        .st{font:12.5px 'Segoe UI',Arial,sans-serif;fill:#5b6878;text-anchor:middle}
+        .zt{font:700 14px 'Segoe UI',Arial,sans-serif;fill:#08457f}
+        .lb{font:12px 'Segoe UI',Arial,sans-serif;fill:#b54708}
+        .ar{stroke:#1d2733;stroke-width:1.8;fill:none;marker-end:url(#a2)}
+      </style>
+      <rect class="zn" x="10" y="25" width="305" height="420" rx="12" fill="#eaf1f9"/>
+      <text class="zt" x="25" y="50">Control zone &ndash; Raspberry Pi 5</text>
+      <rect class="zn" x="335" y="25" width="215" height="420" rx="12" fill="#eef6ee"/>
+      <text class="zt" x="350" y="50">Site network &ndash; PC</text>
+      <rect class="zn" x="570" y="25" width="250" height="420" rx="12" fill="#fdf1e2"/>
+      <text class="zt" x="585" y="50">Microsoft Azure</text>
+      <rect class="zn" x="840" y="25" width="150" height="420" rx="12" fill="#f1f1f4"/>
+      <text class="zt" x="855" y="50">Internet</text>
+
+      <rect class="bx" x="40" y="70" width="250" height="55" rx="8"/>
+      <text class="tt" x="165" y="93">Air heater process</text>
+      <text class="st" x="165" y="113">simulator today, real I/O later</text>
+      <rect class="bx" x="40" y="155" width="250" height="55" rx="8"/>
+      <text class="tt" x="165" y="178">Low-pass filter</text>
+      <text class="st" x="165" y="198">T&#8202;f = 0.5 s</text>
+      <rect class="bx" x="40" y="240" width="250" height="55" rx="8"/>
+      <text class="tt" x="165" y="263">PI controller</text>
+      <text class="st" x="165" y="283">Kp 2.30 &#183; Ti 6.44 s &#183; anti-windup</text>
+      <rect class="bx" x="40" y="325" width="250" height="55" rx="8"/>
+      <text class="tt" x="165" y="348">Modbus TCP server</text>
+      <text class="st" x="165" y="368">port 5020 &#183; register map</text>
+      <text class="st" x="165" y="420">Ts = 0.1 s &#183; Tkinter GUI or systemd service</text>
+
+      <path class="ar" d="M165 125 V153"/><text class="lb" x="172" y="144">T out (measured)</text>
+      <path class="ar" d="M165 210 V238"/><text class="lb" x="172" y="229">filtered</text>
+      <path class="ar" d="M40 267 H24 V97 H38"/><text class="lb" x="14" y="185" transform="rotate(-90 14 185)">u (0&#8211;5 V)</text>
+      <path class="ar" d="M165 295 V323"/><text class="lb" x="172" y="314">publish</text>
+
+      <rect class="bx" x="355" y="300" width="175" height="105" rx="8"/>
+      <text class="tt" x="442" y="325">Database app</text>
+      <text class="st" x="442" y="346">Python &#183; every 1 s</text>
+      <text class="st" x="442" y="364">heartbeat check</text>
+      <text class="st" x="442" y="382">local buffer 10 000</text>
+      <path class="ar" d="M290 352 H353"/><text class="lb" x="296" y="343">FC4 read</text>
+
+      <rect class="bx" x="590" y="70" width="210" height="185" rx="8"/>
+      <text class="tt" x="695" y="95">Azure SQL Database</text>
+      <text class="st" x="695" y="122">PROCESS, MEASUREMENT</text>
+      <text class="st" x="695" y="142">SaveMeasurement (procedure)</text>
+      <text class="st" x="695" y="162">MEASUREMENT_DATA (view)</text>
+      <text class="st" x="695" y="190">firewall: client IP +</text>
+      <text class="st" x="695" y="208">Azure services only</text>
+      <path class="ar" d="M530 330 H560 V160 H588"/><text class="lb" x="476" y="150">TLS 1433</text><text class="lb" x="476" y="166">EXECUTE only</text>
+
+      <rect class="bx" x="590" y="300" width="210" height="105" rx="8"/>
+      <text class="tt" x="695" y="325">App Service</text>
+      <text class="st" x="695" y="346">ASP.NET Core Razor Pages</text>
+      <text class="st" x="695" y="364">/api/measurements</text>
+      <path class="ar" d="M695 255 V298"/><text class="lb" x="702" y="282">SELECT view only</text>
+
+      <rect class="bx" x="860" y="300" width="115" height="105" rx="8"/>
+      <text class="tt" x="917" y="340">Browser</text>
+      <text class="st" x="917" y="362">operator</text>
+      <path class="ar" d="M800 352 H858"/><text class="lb" x="806" y="343">HTTPS</text>
+    </svg>
+    <figcaption>Figure 2: Detailed architecture with network zones, conduits and database permissions.</figcaption>
+  </figure>
+</section>
+
+<section id="model">
+  <h2>2.2 Process model and simulator</h2>
+  <p>The air heater is modelled as a first-order system with a time delay <a class="cite" href="references.html#ref-airheater">[2]</a>:</p>
+  <div class="equation">&theta;<sub>t</sub> &middot; dT<sub>out</sub>/dt = &minus;T<sub>out</sub> + K<sub>h</sub> &middot; u(t &minus; &theta;<sub>d</sub>) + T<sub>env</sub></div>
+  <p>The transfer function from <em>u</em> to the temperature deviation is therefore</p>
+  <div class="equation">H(s) = K<sub>h</sub> &middot; e<sup>&minus;&theta;<sub>d</sub>s</sup> / (&theta;<sub>t</sub>s + 1)</div>
+  <p>The simulator uses forward Euler discretisation. This is accurate enough because T<sub>s</sub>&nbsp;=&nbsp;0.1&nbsp;s is much smaller than &theta;<sub>t</sub>. The delay is a FIFO buffer of N<sub>d</sub>&nbsp;=&nbsp;&theta;<sub>d</sub>/T<sub>s</sub>&nbsp;=&nbsp;20 samples:</p>
+  <div class="equation">T<sub>out</sub>[k+1] = T<sub>out</sub>[k] + (T<sub>s</sub>/&theta;<sub>t</sub>) &middot; (&minus;T<sub>out</sub>[k] + K<sub>h</sub> &middot; u[k&minus;N<sub>d</sub>] + T<sub>env</sub>)</div>
+  <div class="table-wrap">
+  <table>
+    <caption>Table 2: Model parameters</caption>
+    <thead><tr><th>Symbol</th><th>Description</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>K<sub>h</sub></td><td>Process gain</td><td>3.5 &deg;C/V</td></tr>
+      <tr><td>&theta;<sub>t</sub></td><td>Time constant</td><td>22 s</td></tr>
+      <tr><td>&theta;<sub>d</sub></td><td>Time delay</td><td>2 s</td></tr>
+      <tr><td>T<sub>env</sub></td><td>Ambient temperature</td><td>21.5 &deg;C</td></tr>
+      <tr><td>u</td><td>Control signal (saturated)</td><td>0&ndash;5 V</td></tr>
+      <tr><td>T<sub>s</sub></td><td>Sampling time</td><td>0.1 s</td></tr>
+      <tr><td>&sigma;</td><td>Simulated measurement noise (std. dev.)</td><td>0.1 &deg;C</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Source: <a href="code.html#control_app/airheater_model.py">airheater_model.py</a></p>
+</section>
+
+<section id="tuning">
+  <h2>2.3 Frequency response and controller tuning</h2>
+  <p>The analysis script calculates the frequency response H(j&omega;) analytically. It uses the exact delay term e<sup>&minus;j&omega;&theta;<sub>d</sub></sup>, not a Pad&eacute; approximation. The Ziegler&ndash;Nichols frequency response method <a class="cite" href="references.html#ref-zn">[3]</a> then follows these steps:</p>
+  <ol>
+    <li>Find the phase crossover frequency &omega;<sub>180</sub>, where &ang;H(j&omega;) = &minus;180&deg;.</li>
+    <li>Ultimate gain K<sub>u</sub> = 1 / |H(j&omega;<sub>180</sub>)| and ultimate period P<sub>u</sub> = 2&pi; / &omega;<sub>180</sub>.</li>
+    <li>PI parameters: K<sub>p</sub> = 0.45&nbsp;K<sub>u</sub> and T<sub>i</sub> = P<sub>u</sub> / 1.2.</li>
+    <li>Gain margin (GM) and phase margin (PM) for the loop L(s) = H<sub>c</sub>(s)&middot;H(s), and a Bode diagram.</li>
+    <li>Closed-loop step simulation with the same classes that run on the Pi.</li>
+  </ol>
+  <p>Source: <a href="code.html#analysis/frekvensanalyse_zn.py">frekvensanalyse_zn.py</a> (Python, NumPy, SciPy, Matplotlib). <a href="results.html#margins">Results 3.1</a> has the numbers.</p>
+</section>
+
+<section id="control-app">
+  <h2>2.4 Control application on the Raspberry Pi</h2>
+  <p>The control application is written in Python and runs on the Raspberry Pi&nbsp;5. It has three threads:</p>
+  <ul>
+    <li><strong>Control loop</strong> &ndash; runs at a fixed period on a monotonic clock, so timing does not drift. It counts cycles that take longer than T<sub>s</sub> (overruns).</li>
+    <li><strong>Modbus server</strong> &ndash; serves process data and accepts operator commands (pymodbus <a class="cite" href="references.html#ref-pymodbus">[5]</a>).</li>
+    <li><strong>User interface</strong> &ndash; a Tkinter HMI with live plots, or a console log in headless mode (<code>--nogui</code>) when it runs as a systemd service.</li>
+  </ul>
+  <h3>Discrete PI controller</h3>
+  <div class="equation">I[k] = I[k&minus;1] + (K<sub>p</sub>T<sub>s</sub>/T<sub>i</sub>)&middot;e[k] &nbsp;&nbsp;&nbsp; u[k] = sat<sub>0&ndash;5&nbsp;V</sub>( K<sub>p</sub>&middot;e[k] + I[k] )</div>
+  <p><em>Anti-windup</em> uses conditional integration: the integral is frozen when the output is saturated and the error would push it further into saturation. Kp and Ti can be changed while the loop runs without a bump in the output, because the integral state is kept. When the operator switches from manual to auto, the integral is initialised to the manual output.</p>
+  <h3>Low-pass filter</h3>
+  <div class="equation">y[k] = (1 &minus; a)&middot;y[k&minus;1] + a&middot;x[k], &nbsp;&nbsp; a = T<sub>s</sub> / (T<sub>f</sub> + T<sub>s</sub>), &nbsp;&nbsp; T<sub>f</sub> = 0.5 s</div>
+  <p>T<sub>f</sub> = 5&middot;T<sub>s</sub> removes most of the measurement noise. It is still small compared with &theta;<sub>t</sub>, so the extra phase lag in the loop is small.</p>
+  <p>The full code is in the <a href="code.html">code viewer</a>. Start with <a href="code.html#control_app/pi_controller.py">pi_controller.py</a>, <a href="code.html#control_app/lowpass_filter.py">lowpass_filter.py</a> and <a href="code.html#control_app/control_app.py">control_app.py</a>.</p>
+  <p>For unattended operation, a hardened systemd unit (<a href="code.html#control_app/airheater.service">airheater.service</a>) starts the application at boot and restarts it after a failure. The unit uses <code>NoNewPrivileges</code>, <code>ProtectSystem=strict</code> and a dedicated user.</p>
+</section>
+
+<section id="modbus">
+  <h2>2.5 Modbus TCP as middleware</h2>
+  <p>Modbus TCP <a class="cite" href="references.html#ref-modbus">[4]</a> is the conduit between the control zone and the rest of the system. Process data is in <em>input registers</em>, which clients can only read. Operator commands are in <em>holding registers</em>. The control application clamps every command to a valid range before it uses it, so a faulty client cannot apply an unsafe set point or control signal.</p>
+  <div class="table-wrap">
+  <table>
+    <caption>Table 3: Modbus register map (unit ID 1, zero-based)</caption>
+    <thead><tr><th>Register</th><th>Content</th><th>Scaling</th><th>Access</th></tr></thead>
+    <tbody>
+      <tr><td>IR0</td><td>T<sub>out</sub> filtered</td><td>&deg;C &times; 100</td><td>read (FC4)</td></tr>
+      <tr><td>IR1</td><td>T<sub>out</sub> raw</td><td>&deg;C &times; 100</td><td>read (FC4)</td></tr>
+      <tr><td>IR2</td><td>Control signal u</td><td>V &times; 1000</td><td>read (FC4)</td></tr>
+      <tr><td>IR3</td><td>Active set point</td><td>&deg;C &times; 100</td><td>read (FC4)</td></tr>
+      <tr><td>IR4</td><td>Heartbeat counter</td><td>0&ndash;65535, wraps</td><td>read (FC4)</td></tr>
+      <tr><td>IR5</td><td>Mode</td><td>1 = auto, 2 = manual</td><td>read (FC4)</td></tr>
+      <tr><td>HR0</td><td>Set point command</td><td>&deg;C &times; 100, clamped to 20&ndash;38 &deg;C</td><td>read/write (FC3/FC6)</td></tr>
+      <tr><td>HR1</td><td>Manual control signal</td><td>V &times; 1000, clamped to 0&ndash;5 V</td><td>read/write (FC3/FC6)</td></tr>
+      <tr><td>HR2</td><td>Mode command</td><td>1 or 2, otherwise auto</td><td>read/write (FC3/FC6)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The server listens on port 5020, so it does not need root privileges. The firewall on the Pi (<code>ufw</code>) only accepts connections to this port from the database application's IP address.</p>
+</section>
+
+<section id="db-app">
+  <h2>2.6 Database application</h2>
+  <p>The database application runs on a PC in the site network. Every second it does the following:</p>
+  <ol>
+    <li>Reads IR0&ndash;IR5 from each control unit (read-only, FC4).</li>
+    <li>Checks the heartbeat. If the value has not changed in three reads, it logs a warning that the control application has stopped, and it does not store the repeated (stale) sample.</li>
+    <li>Adds a UTC timestamp and puts the sample in a local buffer (up to 10&nbsp;000 samples, about 2.8 hours at 1&nbsp;Hz).</li>
+    <li>Empties the buffer, oldest sample first, by calling <code>dbo.SaveMeasurement</code> with parameters over TLS. If the database is unavailable, the samples stay in the buffer and are sent when the connection is back.</li>
+  </ol>
+  <p>The connection string is read from the environment variable <code>AIRHEATER_SQL_CONN</code>. It is never stored in the source code. Source: <a href="code.html#database_app/db_app.py">db_app.py</a>.</p>
+</section>
+
+<section id="database">
+  <h2>2.7 Database design (ER diagram)</h2>
+  <p>The data model has two tables: <code>PROCESS</code> has one row per air heater, and <code>MEASUREMENT</code> holds the time series. Applications never access the tables directly. They write only through the stored procedure and read only through the view.</p>
+  <figure>
+    <svg viewBox="0 0 900 470" role="img" aria-labelledby="er-t er-d" xmlns="http://www.w3.org/2000/svg">
+      <title id="er-t">ER diagram</title>
+      <desc id="er-d">PROCESS has one-to-many relationship with MEASUREMENT. A view joins the two tables for reading. A stored procedure inserts into MEASUREMENT. Two database users have minimal permissions.</desc>
+      <style>
+        .hd{fill:#0b5cad}
+        .ht{font:700 15px 'Segoe UI',Arial,sans-serif;fill:#fff}
+        .tb{fill:#fff;stroke:#0b5cad;stroke-width:1.5}
+        .rw{stroke:#dde3ea}
+        .cn{font:13px Consolas,'Cascadia Mono',monospace;fill:#1d2733}
+        .ct{font:12px Consolas,'Cascadia Mono',monospace;fill:#5b6878;text-anchor:end}
+        .ky{font:700 11px 'Segoe UI',Arial,sans-serif;fill:#b54708}
+        .rel{stroke:#1d2733;stroke-width:1.6;fill:none}
+        .ob{fill:#fff;stroke:#5b6878;stroke-width:1.4;stroke-dasharray:5 4}
+        .ot{font:600 14px 'Segoe UI',Arial,sans-serif;fill:#1d2733;text-anchor:middle}
+        .os{font:12.5px 'Segoe UI',Arial,sans-serif;fill:#5b6878;text-anchor:middle}
+        .dl{stroke:#5b6878;stroke-width:1.3;fill:none;stroke-dasharray:4 3}
+        .card{font:600 13px 'Segoe UI',Arial,sans-serif;fill:#1d2733}
+      </style>
+
+      <!-- PROCESS -->
+      <rect class="tb" x="30" y="30" width="330" height="166" rx="6"/>
+      <rect class="hd" x="30" y="30" width="330" height="32" rx="6"/>
+      <text class="ht" x="45" y="52">PROCESS</text>
+      <g>
+        <text class="ky" x="40" y="82">PK</text><text class="cn" x="70" y="82">ProcessId</text><text class="ct" x="350" y="82">INT IDENTITY</text>
+        <line class="rw" x1="30" y1="88" x2="360" y2="88"/>
+        <text class="ky" x="40" y="108">UQ</text><text class="cn" x="70" y="108">ProcessName</text><text class="ct" x="350" y="108">NVARCHAR(50)</text>
+        <line class="rw" x1="30" y1="114" x2="360" y2="114"/>
+        <text class="cn" x="70" y="134">Description</text><text class="ct" x="350" y="134">NVARCHAR(200)</text>
+        <line class="rw" x1="30" y1="140" x2="360" y2="140"/>
+        <text class="cn" x="70" y="160">Location</text><text class="ct" x="350" y="160">NVARCHAR(100)</text>
+        <line class="rw" x1="30" y1="166" x2="360" y2="166"/>
+        <text class="cn" x="70" y="186">CreatedUtc</text><text class="ct" x="350" y="186">DATETIME2(0)</text>
+      </g>
+
+      <!-- MEASUREMENT -->
+      <rect class="tb" x="500" y="30" width="370" height="270" rx="6"/>
+      <rect class="hd" x="500" y="30" width="370" height="32" rx="6"/>
+      <text class="ht" x="515" y="52">MEASUREMENT</text>
+      <g>
+        <text class="ky" x="510" y="82">PK</text><text class="cn" x="540" y="82">MeasurementId</text><text class="ct" x="860" y="82">BIGINT IDENTITY</text>
+        <line class="rw" x1="500" y1="88" x2="870" y2="88"/>
+        <text class="ky" x="510" y="108">FK</text><text class="cn" x="540" y="108">ProcessId</text><text class="ct" x="860" y="108">INT</text>
+        <line class="rw" x1="500" y1="114" x2="870" y2="114"/>
+        <text class="cn" x="540" y="134">MeasurementTimeUtc</text><text class="ct" x="860" y="134">DATETIME2(3)</text>
+        <line class="rw" x1="500" y1="140" x2="870" y2="140"/>
+        <text class="cn" x="540" y="160">TemperatureFiltered</text><text class="ct" x="860" y="160">DECIMAL(6,2)</text>
+        <line class="rw" x1="500" y1="166" x2="870" y2="166"/>
+        <text class="cn" x="540" y="186">TemperatureRaw</text><text class="ct" x="860" y="186">DECIMAL(6,2)</text>
+        <line class="rw" x1="500" y1="192" x2="870" y2="192"/>
+        <text class="ky" x="510" y="212">CK</text><text class="cn" x="540" y="212">ControlSignal</text><text class="ct" x="860" y="212">DECIMAL(6,3) 0&#8211;5</text>
+        <line class="rw" x1="500" y1="218" x2="870" y2="218"/>
+        <text class="cn" x="540" y="238">Setpoint</text><text class="ct" x="860" y="238">DECIMAL(6,2)</text>
+        <line class="rw" x1="500" y1="244" x2="870" y2="244"/>
+        <text class="ky" x="510" y="264">CK</text><text class="cn" x="540" y="264">OperatingMode</text><text class="ct" x="860" y="264">TINYINT 1|2</text>
+        <line class="rw" x1="500" y1="270" x2="870" y2="270"/>
+        <text class="cn" x="540" y="290">InsertedUtc</text><text class="ct" x="860" y="290">DATETIME2(3)</text>
+      </g>
+
+      <!-- Relationship: exactly one PROCESS to zero-or-many MEASUREMENT -->
+      <path class="rel" d="M360 77 H430 V103 H500"/>
+      <line class="rel" x1="372" y1="69" x2="372" y2="85"/>
+      <line class="rel" x1="380" y1="69" x2="380" y2="85"/>
+      <line class="rel" x1="484" y1="103" x2="500" y2="93"/>
+      <line class="rel" x1="484" y1="103" x2="500" y2="113"/>
+      <circle cx="476" cy="103" r="5" fill="#fff" stroke="#1d2733" stroke-width="1.6"/>
+      <text class="card" x="386" y="68">1</text>
+      <text class="card" x="448" y="96">0..*</text>
+
+      <!-- View and procedure -->
+      <rect class="ob" x="30" y="345" width="330" height="62" rx="8"/>
+      <text class="ot" x="195" y="370">MEASUREMENT_DATA (view)</text>
+      <text class="os" x="195" y="392">PROCESS &#8904; MEASUREMENT &#8211; only read path</text>
+      <path class="dl" d="M195 196 V343"/>
+      <path class="dl" d="M500 260 H440 V376 H362"/>
+
+      <rect class="ob" x="500" y="345" width="370" height="62" rx="8"/>
+      <text class="ot" x="685" y="370">dbo.SaveMeasurement (procedure)</text>
+      <text class="os" x="685" y="392">INSERT &#8211; only write path, rejects unknown process</text>
+      <path class="dl" d="M685 345 V302"/>
+
+      <text class="os" x="195" y="440" style="font-weight:600;fill:#1f8a4c">airheater_reader: SELECT on view only</text>
+      <text class="os" x="685" y="440" style="font-weight:600;fill:#1f8a4c">airheater_writer: EXECUTE on procedure only</text>
+    </svg>
+    <figcaption>Figure 3: ER diagram (crow's foot notation) with the read and write paths and the database users.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Integrity:</strong> CHECK constraints reject control signals outside 0&ndash;5&nbsp;V and unknown operating modes. The foreign key ensures that every measurement belongs to a registered process.</li>
+    <li><strong>Performance:</strong> the composite index <code>IX_MEASUREMENT_Process_Time (ProcessId, MeasurementTimeUtc DESC)</code> covers the dashboard queries for the latest time window.</li>
+    <li><strong>Least privilege:</strong> two contained database users, neither of them the server administrator. Their permissions are listed in <a href="#tbl-users">Table&nbsp;4</a>.</li>
+  </ul>
+  <div class="table-wrap">
+  <table id="tbl-users">
+    <caption>Table 4: Database users and permissions</caption>
+    <thead><tr><th>User</th><th>Permission</th><th>Used by</th></tr></thead>
+    <tbody>
+      <tr><td><code>airheater_writer</code></td><td>EXECUTE on <code>dbo.SaveMeasurement</code></td><td>Database application</td></tr>
+      <tr><td><code>airheater_reader</code></td><td>SELECT on <code>dbo.MEASUREMENT_DATA</code></td><td>Web application</td></tr>
+      <tr><td>Server admin</td><td>Full</td><td>Initial setup only, never in an application</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Sources: <a href="code.html#database/01_create_tables.sql">01_create_tables.sql</a>, <a href="code.html#database/02_create_users.sql">02_create_users.sql</a></p>
+</section>
+
+<section id="webapp">
+  <h2>2.8 Web application</h2>
+  <p>The monitoring application uses ASP.NET Core Razor Pages <a class="cite" href="references.html#ref-aspnet">[6]</a> on .NET&nbsp;10:</p>
+  <ul>
+    <li>The overview page has a process selector, a time window (5&nbsp;min to 24&nbsp;h), cards with the latest values, a chart (Chart.js, served locally) and statistics, including the mean absolute deviation from the set point.</li>
+    <li>A read-only JSON endpoint, <code>/api/measurements</code>, refreshes the chart every 10&nbsp;s.</li>
+    <li>Input is checked against an allow-list (only known process names and fixed time windows). All SQL uses typed parameters.</li>
+    <li>Security headers: Content-Security-Policy without external scripts, <code>X-Frame-Options: DENY</code>, <code>nosniff</code>, HSTS and HTTPS redirection.</li>
+    <li>A demo data source (<code>UseDemoData</code>) allows UI development without a database.</li>
+  </ul>
+  <p>Sources: <a href="code.html#webapp/Program.cs">Program.cs</a>, <a href="code.html#webapp/MeasurementRepository.cs">MeasurementRepository.cs</a>, <a href="code.html#webapp/Index.cshtml">Index.cshtml</a></p>
+</section>
+
+<section id="deployment">
+  <h2>2.9 Deployment in Microsoft Azure</h2>
+  <ol>
+    <li>Created an Azure SQL server and the database <code>airheaterdb</code> in an EU region (Belgium Central) <a class="cite" href="references.html#ref-azuresql">[7]</a>.</li>
+    <li>Firewall: only the client IP of the database application, plus Azure services for App Service.</li>
+    <li>Ran the SQL scripts: tables, procedure, view and users.</li>
+    <li>Connected the database application with ODBC Driver&nbsp;18 and <code>Encrypt=yes; TrustServerCertificate=no</code>.</li>
+    <li>Published the web application to Azure App Service. The connection string for <code>airheater_reader</code> is stored as an App Service connection string setting, not in <code>appsettings.json</code>.</li>
+  </ol>
+</section>
+
+<section id="materials">
+  <h2>2.10 Hardware and software</h2>
+  <div class="table-wrap">
+  <table>
+    <caption>Table 5: Materials</caption>
+    <thead><tr><th>Item</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>Raspberry Pi 5 (Ubuntu, Python 3 virtual environment)</td><td>Runs the control application</td></tr>
+      <tr><td>Air heater <a class="cite" href="references.html#ref-airheater">[2]</a></td><td>Process (simulated with the identified model)</td></tr>
+      <tr><td>Windows PC, Python, pymodbus, pyodbc, ODBC Driver 18</td><td>Runs the database application</td></tr>
+      <tr><td>Azure SQL Database, Azure App Service</td><td>Central storage and hosting of the web application</td></tr>
+      <tr><td>Visual Studio / VS Code, .NET 10 SDK</td><td>Development of the web application</td></tr>
+      <tr><td>NumPy, SciPy, Matplotlib, Tkinter</td><td>Analysis, plots and local HMI</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<nav class="pager" aria-label="Page navigation">
+  <a href="introduction.html">&larr; Introduction</a>
+  <a href="results.html">Results &rarr;</a>
+</nav>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Air heater temperature control on Raspberry Pi with Modbus TCP, Azure SQL and an ASP.NET Core monitoring dashboard.">
+<title>Live demo | Air Heater IIoT System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">Air Heater IIoT <span>Control &amp; Monitoring</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="methods.html">Methods</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="demo.html" aria-current="page">Live demo</a></li>
+        <li><a href="code.html">Source code</a></li>
+        <li><a href="discussions.html">Discussions</a></li>
+        <li><a href="conclusions.html">Conclusions</a></li>
+        <li><a href="references.html">References</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+<h1 class="page-title">Live demo</h1>
+<p class="lead">Try the controller in the browser, or watch the complete system running.</p>
+
+<nav class="toc" aria-label="On this page">
+  <strong>On this page</strong>
+  <ol>
+    <li><a href="#simulator">Interactive simulation</a></li>
+    <li><a href="#video">Video of the running system</a></li>
+  </ol>
+</nav>
+
+<section id="simulator">
+  <h2>Interactive simulation</h2>
+  <p>This simulation runs in your browser. It uses the same process model, low-pass filter and PI controller with anti-windup as the control application on the Raspberry Pi (see <a href="methods.html#model">Methods 2.2</a> and <a href="methods.html#control-app">2.4</a>). Change the set point, retune K<sub>p</sub> and T<sub>i</sub>, or switch to manual mode to see how the loop responds.</p>
+
+  <div class="demo panel">
+    <div class="controls">
+      <label for="sp">Set point: <strong><span id="spVal">28.0</span> &deg;C</strong></label>
+      <input id="sp" type="range" min="20" max="38" step="0.5" value="28">
+
+      <label>Mode</label>
+      <div class="row">
+        <label style="margin:0"><input type="radio" name="mode" value="auto" checked> Auto (PI)</label>
+        <label style="margin:0"><input type="radio" name="mode" value="manual"> Manual</label>
+      </div>
+
+      <label for="um">Manual u: <strong><span id="umVal">2.0</span> V</strong></label>
+      <input id="um" type="range" min="0" max="5" step="0.1" value="2" disabled>
+
+      <label>Controller</label>
+      <div class="row">
+        <span>K<sub>p</sub></span><input id="kp" type="number" step="0.1" min="0.1" value="2.30">
+        <span>T<sub>i</sub> [s]</span><input id="ti" type="number" step="0.5" min="0.5" value="6.44">
+      </div>
+
+      <label for="noise">Measurement noise: <strong><span id="noiseVal">0.10</span> &deg;C</strong></label>
+      <input id="noise" type="range" min="0" max="0.5" step="0.05" value="0.1">
+
+      <label for="speed">Speed: <strong><span id="speedVal">4</span>&times; real time</strong></label>
+      <input id="speed" type="range" min="1" max="20" step="1" value="4">
+
+      <div class="row" style="margin-top:1rem">
+        <button class="btn" id="pause" type="button">Pause</button>
+        <button class="btn secondary" id="reset" type="button">Reset</button>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted)">Tip: try K<sub>p</sub> = 5 to get close to the stability limit K<sub>u</sub> = 5.12.</p>
+    </div>
+
+    <div>
+      <div class="kpis" style="margin-top:0">
+        <div class="kpi"><div class="label">T<sub>out</sub> filtered</div><div class="value" id="kT">&ndash;</div></div>
+        <div class="kpi"><div class="label">Set point</div><div class="value" id="kR">&ndash;</div></div>
+        <div class="kpi"><div class="label">Control signal u</div><div class="value" id="kU">&ndash;</div></div>
+        <div class="kpi"><div class="label">Mean |error|, last 60 s</div><div class="value" id="kE">&ndash;</div></div>
+      </div>
+      <canvas id="chart" width="900" height="420" aria-label="Live chart of temperature, set point and control signal"></canvas>
+    </div>
+  </div>
+  <noscript><p class="note">The interactive simulation needs JavaScript.</p></noscript>
+</section>
+
+<section id="video">
+  <h2>Video of the running system</h2>
+  <p>The recording shows the whole chain: the control application on the Raspberry&nbsp;Pi, the database application reading Modbus&nbsp;TCP and writing to Azure SQL, and the web dashboard in Azure App Service updating live while the set point is changed.</p>
+  <video controls preload="metadata">
+    <source src="media/airheater_demo.mp4" type="video/mp4">
+    Your browser cannot play the video. <a href="media/airheater_demo.mp4">Download the video</a>.
+  </video>
+</section>
+
+<nav class="pager" aria-label="Page navigation">
+  <a href="results.html">&larr; Results</a>
+  <a href="code.html">Source code &rarr;</a>
+</nav>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+<script src="js/demo.js"></script>
+</body>
+</html>

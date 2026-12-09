@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Air heater temperature control on Raspberry Pi with Modbus TCP, Azure SQL and an ASP.NET Core monitoring dashboard.">
+<title>5 Conclusions | Air Heater IIoT System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">Air Heater IIoT <span>Control &amp; Monitoring</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="methods.html">Methods</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="demo.html">Live demo</a></li>
+        <li><a href="code.html">Source code</a></li>
+        <li><a href="discussions.html">Discussions</a></li>
+        <li><a href="conclusions.html" aria-current="page">Conclusions</a></li>
+        <li><a href="references.html">References</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+<h1 class="page-title">5 Conclusions</h1>
+<p class="lead">What has been delivered, and what we recommend next.</p>
+
+<section id="conclusions">
+  <h2>5.1 Conclusions</h2>
+  <ul>
+    <li>The system meets the customer's requirements R1&ndash;R9 (<a href="results.html#verification">Table 7</a>). It controls the air heater locally, transfers data over Modbus&nbsp;TCP, stores it in Azure SQL Database and presents it in a web application in Azure.</li>
+    <li>Ziegler&ndash;Nichols tuning gave K<sub>p</sub>&nbsp;=&nbsp;2.30 and T<sub>i</sub>&nbsp;=&nbsp;6.44&nbsp;s. With these settings the simulated step response has 1.4&nbsp;% overshoot and settles in about 30&nbsp;s. The stability margins (GM&nbsp;1.89, PM&nbsp;30&deg;) are low, so a more conservative tuning is recommended for the physical unit.</li>
+    <li>The layered architecture keeps control independent of the network and the cloud. Separate conduits and database users with minimal permissions limit what an attacker can reach from each component.</li>
+    <li>The database applies the main protections against SQL injection and misuse of accounts: a stored procedure as the only write path, a view as the only read path, and parameterised queries.</li>
+  </ul>
+</section>
+
+<section id="next-steps">
+  <h2>5.2 Recommended next steps</h2>
+  <ol>
+    <li>Commission on the physical air heater with a DAQ device. Identify the model parameters and retune for GM&nbsp;&ge;&nbsp;2 and PM&nbsp;&ge;&nbsp;45&deg;.</li>
+    <li>Add an independent high-temperature protection on each unit.</li>
+    <li>Add login with two-factor authentication to the web application.</li>
+    <li>Replace SQL passwords with Managed Identity and Azure Key Vault.</li>
+    <li>Consider OPC&nbsp;UA or MQTT over TLS instead of Modbus&nbsp;TCP when more units are added.</li>
+    <li>Add alarms (stale heartbeat, large control deviation) to the dashboard.</li>
+  </ol>
+</section>
+
+<nav class="pager" aria-label="Page navigation">
+  <a href="discussions.html">&larr; Discussions</a>
+  <a href="references.html">References &rarr;</a>
+</nav>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>

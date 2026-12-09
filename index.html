@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Air heater temperature control on Raspberry Pi with Modbus TCP, Azure SQL and an ASP.NET Core monitoring dashboard.">
+<title>Air Heater IIoT Control and Monitoring System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">Air Heater IIoT <span>Control &amp; Monitoring</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="methods.html">Methods</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="demo.html">Live demo</a></li>
+        <li><a href="code.html">Source code</a></li>
+        <li><a href="discussions.html">Discussions</a></li>
+        <li><a href="conclusions.html">Conclusions</a></li>
+        <li><a href="references.html">References</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <h1>Air Heater IIoT Control and Monitoring System</h1>
+  <p>Local PI temperature control on a Raspberry Pi&nbsp;5, Modbus&nbsp;TCP as industrial middleware, a central Azure SQL database and a web dashboard that can be opened from anywhere.</p>
+  <div class="tags"><span>Python</span><span>Raspberry Pi 5</span><span>Modbus TCP</span><span>Azure SQL Database</span><span>ASP.NET Core</span><span>Azure App Service</span><span>IEC 62443-inspired security</span></div>
+</section>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>The customer operates several electrically heated air heaters and needs each unit to keep its outlet temperature at a set point, while operations staff monitor all units from one place. The delivered system meets this with three independent layers:</p>
+  <ol>
+    <li><strong>Control</strong> &ndash; a Python control application on a Raspberry&nbsp;Pi&nbsp;5 runs a discrete PI controller with low-pass filtering at 10&nbsp;Hz. It keeps controlling even if the network or the cloud is unavailable.</li>
+    <li><strong>Data transfer and storage</strong> &ndash; process values are exposed through a Modbus&nbsp;TCP server. A separate database application reads them every second and stores them in Azure SQL Database through a stored procedure.</li>
+    <li><strong>Monitoring</strong> &ndash; an ASP.NET Core web application in Azure App Service shows the latest values, trends and statistics per unit.</li>
+  </ol>
+  <p>The controller was tuned with the Ziegler&ndash;Nichols frequency response method <a class="cite" href="references.html#ref-zn">[3]</a>. The resulting values were <strong>K<sub>p</sub>&nbsp;=&nbsp;2.30</strong> and <strong>T<sub>i</sub>&nbsp;=&nbsp;6.44&nbsp;s</strong>. In simulation, a step from 21.5&nbsp;&deg;C to 28&nbsp;&deg;C settles in about 30&nbsp;s with 1.4&nbsp;% overshoot.</p>
+</section>
+
+<section id="sketch">
+  <h2>System at a glance</h2>
+  <p>The simplified sketch below shows the main data flow. <a href="methods.html#architecture">Methods</a> has the detailed architecture with network zones, ports and database users.</p>
+  <figure>
+    <svg viewBox="0 0 1000 230" role="img" aria-labelledby="sk-title sk-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="sk-title">Simplified system sketch</title>
+      <desc id="sk-desc">Air heater controlled by a Raspberry Pi, data read over Modbus TCP by a database application, stored in Azure SQL and shown in a web application in a browser.</desc>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b5cad"/></marker>
+      </defs>
+      <style>
+        .b{fill:#fff;stroke:#0b5cad;stroke-width:2;rx:12}
+        .t{font:600 17px 'Segoe UI',Arial,sans-serif;fill:#1d2733;text-anchor:middle}
+        .s{font:13px 'Segoe UI',Arial,sans-serif;fill:#5b6878;text-anchor:middle}
+        .l{font:italic 13px 'Segoe UI',Arial,sans-serif;fill:#0b5cad;text-anchor:middle}
+        .a{stroke:#0b5cad;stroke-width:2.5;fill:none;marker-end:url(#arr)}
+        .z{fill:#eaf1f9;stroke:none}
+      </style>
+      <rect class="z" x="5" y="20" width="370" height="190" rx="14"/>
+      <rect class="z" x="560" y="20" width="250" height="190" rx="14" style="fill:#fdf1e2"/>
+      <text class="s" x="190" y="42">On site</text>
+      <text class="s" x="685" y="42">Microsoft Azure</text>
+
+      <rect class="b" x="20" y="70" width="150" height="100" rx="12"/>
+      <text class="t" x="95" y="112">Air heater</text>
+      <text class="s" x="95" y="134">+ Raspberry Pi 5</text>
+      <text class="s" x="95" y="152">PI control</text>
+
+      <rect class="b" x="215" y="70" width="150" height="100" rx="12"/>
+      <text class="t" x="290" y="112">Database app</text>
+      <text class="s" x="290" y="134">Python, PC</text>
+
+      <rect class="b" x="410" y="70" width="130" height="100" rx="12" style="stroke-dasharray:5 4"/>
+      <text class="t" x="475" y="112">Internet</text>
+      <text class="s" x="475" y="134">TLS</text>
+
+      <rect class="b" x="575" y="70" width="105" height="100" rx="12"/>
+      <text class="t" x="627" y="112">SQL</text>
+      <text class="s" x="627" y="134">database</text>
+
+      <rect class="b" x="695" y="70" width="105" height="100" rx="12"/>
+      <text class="t" x="747" y="112">Web app</text>
+      <text class="s" x="747" y="134">dashboard</text>
+
+      <rect class="b" x="850" y="70" width="135" height="100" rx="12"/>
+      <text class="t" x="917" y="112">Operator</text>
+      <text class="s" x="917" y="134">any browser</text>
+
+      <path class="a" d="M170 120 H212"/>
+      <text class="l" x="192" y="195">Modbus TCP</text>
+      <path class="a" d="M365 120 H407"/>
+      <path class="a" d="M540 120 H572"/>
+      <path class="a" d="M680 120 H692"/>
+      <path class="a" d="M800 120 H847"/>
+      <text class="l" x="825" y="195">HTTPS</text>
+    </svg>
+    <figcaption>Figure 1: Simplified system sketch &ndash; control on site, storage and monitoring in the cloud.</figcaption>
+  </figure>
+</section>
+
+<section id="key-results">
+  <h2>Key results</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Controller gain K<sub>p</sub></div><div class="value">2.30</div></div>
+    <div class="kpi"><div class="label">Integral time T<sub>i</sub></div><div class="value">6.44 s</div></div>
+    <div class="kpi"><div class="label">Overshoot (simulated)</div><div class="value">1.4 %</div></div>
+    <div class="kpi"><div class="label">Settling time</div><div class="value">&asymp; 30 s</div></div>
+    <div class="kpi"><div class="label">Logging interval</div><div class="value">1 s</div></div>
+    <div class="kpi"><div class="label">Local buffer</div><div class="value">10 000</div></div>
+  </div>
+  <p>See <a href="results.html">Results</a> for the plots and screenshots, or try the controller yourself in the <a href="demo.html">live demo</a>.</p>
+</section>
+
+<section id="contents">
+  <h2>Contents of this documentation</h2>
+  <div class="grid">
+    <a class="card" href="introduction.html"><h3>1 Introduction</h3><p>Background, customer requirements and scope.</p></a>
+    <a class="card" href="methods.html"><h3>2 Materials and Methods</h3><p>Architecture, process model, tuning, Modbus, database (ER diagram) and web app.</p></a>
+    <a class="card" href="results.html"><h3>3 Results</h3><p>Stability margins, step response, control application and dashboard.</p></a>
+    <a class="card" href="demo.html"><h3>Live demo</h3><p>Interactive simulation in the browser and a video of the running system.</p></a>
+    <a class="card" href="code.html"><h3>Source code</h3><p>Browse the full source code in an editor-style viewer.</p></a>
+    <a class="card" href="discussions.html"><h3>4 Discussions</h3><p>Design choices, cyber security, GDPR and limitations.</p></a>
+    <a class="card" href="conclusions.html"><h3>5 Conclusions</h3><p>What was achieved and recommended next steps.</p></a>
+    <a class="card" href="references.html"><h3>References</h3><p>Standards, documentation and literature.</p></a>
+  </div>
+</section>
+
+<nav class="pager" aria-label="Page navigation">
+  <span></span>
+  <a href="introduction.html">Introduction &rarr;</a>
+</nav>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>

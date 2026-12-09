@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Air heater temperature control on Raspberry Pi with Modbus TCP, Azure SQL and an ASP.NET Core monitoring dashboard.">
+<title>1 Introduction | Air Heater IIoT System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">Air Heater IIoT <span>Control &amp; Monitoring</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="introduction.html" aria-current="page">Introduction</a></li>
+        <li><a href="methods.html">Methods</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="demo.html">Live demo</a></li>
+        <li><a href="code.html">Source code</a></li>
+        <li><a href="discussions.html">Discussions</a></li>
+        <li><a href="conclusions.html">Conclusions</a></li>
+        <li><a href="references.html">References</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+<h1 class="page-title">1 Introduction</h1>
+<p class="lead">Background, problem description and the customer's requirements.</p>
+
+<nav class="toc" aria-label="On this page">
+  <strong>On this page</strong>
+  <ol>
+    <li><a href="#background">Background</a></li>
+    <li><a href="#problem">Problem description</a></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#scope">Scope and assumptions</a></li>
+  </ol>
+</nav>
+
+<section id="background">
+  <h2>1.1 Background</h2>
+  <p>Industry&nbsp;4.0, also called the Industrial Internet of Things (IIoT), combines traditional automation with internet and cloud technology <a class="cite" href="references.html#ref-course">[1]</a>. Control still runs close to the process, where it must be fast and robust. Data is collected centrally, so that many units can be monitored, compared and analysed.</p>
+  <p>The process in this delivery is an <em>air heater</em> <a class="cite" href="references.html#ref-airheater">[2]</a>: a fan blows air through a pipe past an electric heating element. The control signal <em>u</em> (0&ndash;5&nbsp;V) sets the heater power, and a sensor measures the outlet air temperature <em>T</em><sub>out</sub>. The process is slow (time constant about 20&nbsp;s) and has a transport delay of a few seconds. It is a small-scale example of heating and ventilation processes in buildings and industry.</p>
+</section>
+
+<section id="problem">
+  <h2>1.2 Problem description</h2>
+  <p>The customer wants to control the temperature of several air heaters and to monitor all of them from anywhere. The requirements set three constraints on the architecture:</p>
+  <ul>
+    <li>Each unit must control itself locally and keep running if the network or the cloud is unavailable.</li>
+    <li>The control devices must <strong>not</strong> write directly to the central database. An industrial protocol is used as middleware for security, scaling and robustness.</li>
+    <li>One central database application collects data from all units and stores it in a cloud database. A web application presents the data.</li>
+  </ul>
+</section>
+
+<section id="requirements">
+  <h2>1.3 Requirements</h2>
+  <div class="table-wrap">
+  <table>
+    <caption>Table 1: Customer requirements and where they are covered</caption>
+    <thead><tr><th>#</th><th>Requirement</th><th>Covered in</th></tr></thead>
+    <tbody>
+      <tr><td>R1</td><td>Frequency response and stability analysis, and PI parameters from the Ziegler&ndash;Nichols frequency response method</td><td><a href="methods.html#tuning">Methods 2.3</a>, <a href="results.html#margins">Results 3.1</a></td></tr>
+      <tr><td>R2</td><td>Discrete simulator of the air heater, implemented from the mathematical model</td><td><a href="methods.html#model">Methods 2.2</a></td></tr>
+      <tr><td>R3</td><td>Discrete PI controller and low-pass filter implemented from scratch</td><td><a href="methods.html#control-app">Methods 2.4</a></td></tr>
+      <tr><td>R4</td><td>Control application running on a Raspberry Pi</td><td><a href="methods.html#control-app">Methods 2.4</a>, <a href="results.html#control-app">Results 3.3</a></td></tr>
+      <tr><td>R5</td><td>Process data published with an industrial protocol</td><td><a href="methods.html#modbus">Methods 2.5</a></td></tr>
+      <tr><td>R6</td><td>Database application that stores data in SQL Server, protected against SQL injection, with a dedicated login (not <code>sa</code>)</td><td><a href="methods.html#database">Methods 2.6&ndash;2.7</a></td></tr>
+      <tr><td>R7</td><td>ASP.NET Core web application for monitoring</td><td><a href="methods.html#webapp">Methods 2.8</a>, <a href="results.html#dashboard">Results 3.4</a></td></tr>
+      <tr><td>R8</td><td>Database and web application deployed to Microsoft Azure</td><td><a href="methods.html#deployment">Methods 2.9</a></td></tr>
+      <tr><td>R9</td><td>Cyber security and GDPR analysis</td><td><a href="discussions.html#security">Discussions 4.3&ndash;4.4</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="scope">
+  <h2>1.4 Scope and assumptions</h2>
+  <ul>
+    <li>The control application currently runs against a <strong>validated simulator</strong> of the air heater. The process interface uses the same <code>step(u)</code> / <code>measure()</code> methods as real I/O, so the physical unit can be connected without changes to the control logic.</li>
+    <li>Model parameters (K<sub>h</sub>&nbsp;=&nbsp;3.5&nbsp;&deg;C/V, &theta;<sub>t</sub>&nbsp;=&nbsp;22&nbsp;s, &theta;<sub>d</sub>&nbsp;=&nbsp;2&nbsp;s) are typical values for this air heater type. They must be identified again on each physical unit before commissioning.</li>
+    <li>The system stores process data only. No personal data is processed.</li>
+  </ul>
+</section>
+
+<nav class="pager" aria-label="Page navigation">
+  <a href="index.html">&larr; Home</a>
+  <a href="methods.html">Methods &rarr;</a>
+</nav>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>

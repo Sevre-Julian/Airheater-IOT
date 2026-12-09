@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Air heater temperature control on Raspberry Pi with Modbus TCP, Azure SQL and an ASP.NET Core monitoring dashboard.">
+<title>4 Discussions | Air Heater IIoT System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">Air Heater IIoT <span>Control &amp; Monitoring</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="methods.html">Methods</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="demo.html">Live demo</a></li>
+        <li><a href="code.html">Source code</a></li>
+        <li><a href="discussions.html" aria-current="page">Discussions</a></li>
+        <li><a href="conclusions.html">Conclusions</a></li>
+        <li><a href="references.html">References</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+<h1 class="page-title">4 Discussions</h1>
+<p class="lead">Evaluation of the results, the design choices, cyber security, GDPR and limitations.</p>
+
+<nav class="toc" aria-label="On this page">
+  <strong>On this page</strong>
+  <ol>
+    <li><a href="#tuning">Controller tuning and robustness</a></li>
+    <li><a href="#choices">Choice of language and protocol</a></li>
+    <li><a href="#security">Cyber security</a></li>
+    <li><a href="#gdpr">GDPR and data protection</a></li>
+    <li><a href="#limitations">Limitations</a></li>
+  </ol>
+</nav>
+
+<section id="tuning">
+  <h2>4.1 Controller tuning and robustness</h2>
+  <p>The Ziegler&ndash;Nichols PI settings give a fast response with little overshoot in the noise-free simulation (<a href="results.html#step">Figure 5</a>). The stability margins are low, however: GM&nbsp;=&nbsp;1.89 and PM&nbsp;=&nbsp;30&deg;. This is a known property of Ziegler&ndash;Nichols tuning, which aims at quarter-amplitude damping. The margins also depend on the model: the time delay &theta;<sub>d</sub> sets the phase crossover frequency, so a real unit with a longer delay or a higher gain than modelled moves closer to the stability limit. You can see this in the <a href="demo.html#simulator">live demo</a>: with K<sub>p</sub> close to K<sub>u</sub>&nbsp;=&nbsp;5.12, the loop oscillates.</p>
+  <p>Recommendation before commissioning on a physical unit:</p>
+  <ul>
+    <li>Identify K<sub>h</sub>, &theta;<sub>t</sub> and &theta;<sub>d</sub> on each unit with a step test.</li>
+    <li>Use a more conservative tuning, for example by reducing K<sub>p</sub> by 30&ndash;50&nbsp;%, or by using the SIMC rules <a class="cite" href="references.html#ref-simc">[12]</a>. Target GM&nbsp;&ge;&nbsp;2 and PM&nbsp;&ge;&nbsp;45&deg;. The cost is a somewhat slower response.</li>
+    <li>Add a supervisory high-temperature trip that is independent of the PI controller, so that a sensor fault or software fault cannot overheat the unit.</li>
+  </ul>
+</section>
+
+<section id="choices">
+  <h2>4.2 Choice of language and protocol</h2>
+  <div class="table-wrap">
+  <table>
+    <caption>Table 8: Main design choices</caption>
+    <thead><tr><th>Choice</th><th>Advantages</th><th>Disadvantages / risks</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Python</strong> on the Raspberry Pi</td><td>Runs natively on the Pi; the same code is used for analysis, simulation and control; good libraries (pymodbus, NumPy)</td><td>Not hard real-time; the garbage collector and OS scheduling can add jitter. This is acceptable at T<sub>s</sub>&nbsp;=&nbsp;0.1&nbsp;s and &theta;<sub>t</sub>&nbsp;=&nbsp;22&nbsp;s, and the application counts overruns.</td></tr>
+      <tr><td><strong>Modbus TCP</strong> as middleware</td><td>Simple, open and supported by almost every PLC and SCADA system; easy to integrate third-party equipment</td><td>No authentication or encryption; 16-bit registers need scaling. Mitigated with a firewall, read-only use by the database application and clamping of commands.</td></tr>
+      <tr><td>Alternatives: OPC UA, MQTT</td><td>Built-in security (certificates, TLS) and information modelling (OPC UA); publish/subscribe for many devices (MQTT)</td><td>More complex to set up and run; needs certificate or broker management</td></tr>
+      <tr><td><strong>Azure SQL + ASP.NET Core</strong></td><td>Managed service with backup and TLS; relational model suits structured time series; mature security features</td><td>Ongoing cloud cost; depends on internet access for monitoring (but not for control)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="security">
+  <h2>4.3 Cyber security</h2>
+  <p>Security is based on <em>defence in depth</em> and <em>least privilege</em>, in line with IEC&nbsp;62443 <a class="cite" href="references.html#ref-iec62443">[8]</a> and the OWASP recommendations <a class="cite" href="references.html#ref-owasp">[9]</a>.</p>
+  <div class="table-wrap">
+  <table>
+    <caption>Table 9: Threats and implemented measures</caption>
+    <thead><tr><th>Threat</th><th>Measure</th><th>Residual risk</th></tr></thead>
+    <tbody>
+      <tr><td>SQL injection</td><td>Only parameterised calls; writes only through a stored procedure; allow-list validation of web input</td><td>Low</td></tr>
+      <tr><td>Misuse of database account</td><td>Separate users: the writer can only EXECUTE the procedure and the reader can only SELECT from the view. The server admin is not used by any application.</td><td>Low</td></tr>
+      <tr><td>Leaked passwords</td><td>Secrets in environment variables, user-secrets and the App Service configuration; <code>.gitignore</code>; placeholders in the scripts</td><td>Medium &ndash; still password-based</td></tr>
+      <tr><td>Eavesdropping</td><td>TLS to Azure SQL (<code>Encrypt=yes</code>, certificate validated); HTTPS and HSTS for the web application</td><td>Low</td></tr>
+      <tr><td>Manipulation via Modbus</td><td>Firewall on the Pi allows port 5020 only from the database PC; commands are clamped to safe ranges; the database application never writes to the Pi</td><td>Medium &ndash; Modbus has no authentication</td></tr>
+      <tr><td>XSS and clickjacking</td><td>Razor output encoding; CSP without external scripts; <code>X-Frame-Options: DENY</code></td><td>Low</td></tr>
+      <tr><td>Unauthorised viewing of the dashboard</td><td>The data is not sensitive, but the dashboard is currently public</td><td><span class="warn">Medium &ndash; add login</span></td></tr>
+      <tr><td>Loss of cloud connection</td><td>Control is local; the database application buffers up to 10&nbsp;000 samples</td><td>Low</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="gdpr">
+  <h2>4.4 GDPR and data protection</h2>
+  <p>The system stores only technical process data (temperatures, control signal, set point and mode). No personal data is processed, so the obligations under GDPR <a class="cite" href="references.html#ref-gdpr">[10]</a> are expected to be limited for the current solution. This assessment should be confirmed by the customer's data protection officer. The data is stored in an EU region (Belgium Central).</p>
+  <p>If user login or an audit log of operator actions is added, user identities become personal data. Before that is introduced, the following should be in place: data minimisation, a defined retention period, a data processing agreement with the cloud provider, and a review with the customer's data protection officer.</p>
+</section>
+
+<section id="limitations">
+  <h2>4.5 Limitations</h2>
+  <ul>
+    <li>Results are from the simulator. The physical air heater with a DAQ device has not been tested yet.</li>
+    <li>Timestamps are set by the database application, not at the source. Buffered samples are timestamped when they are read, which is correct, but clock drift between machines is not handled.</li>
+    <li>The web dashboard has no authentication.</li>
+    <li>The database application is a single instance. If the PC fails, no data is collected, although control continues.</li>
+  </ul>
+</section>
+
+<nav class="pager" aria-label="Page navigation">
+  <a href="code.html">&larr; Source code</a>
+  <a href="conclusions.html">Conclusions &rarr;</a>
+</nav>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>

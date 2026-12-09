@@ -1,0 +1,24 @@
+# systemd-tjeneste: starter kontrollapplikasjonen automatisk ved oppstart av Pi-en (hodeløst)
+# Installer:
+#   sudo cp airheater.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now airheater
+#   journalctl -u airheater -f        # se logg
+[Unit]
+Description=Air Heater kontrollapplikasjon (simulator + PI + Modbus TCP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=<service-user>
+WorkingDirectory=/home/<service-user>/airheaterSJ/2_kontrollapp_pi
+ExecStart=/home/<service-user>/airheaterSJ/venv/bin/python control_app.py --nogui
+Restart=on-failure
+RestartSec=5
+# Herding
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

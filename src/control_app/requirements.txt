@@ -1,0 +1,6 @@
+# Kontrollapplikasjon (Raspberry Pi 5, Raspberry Pi OS Bookworm/Trixie, Python 3.11+)
+pymodbus==3.11.4
+matplotlib>=3.7
+numpy>=1.24
+scipy>=1.10
+# Tkinter: sudo apt install python3-tk

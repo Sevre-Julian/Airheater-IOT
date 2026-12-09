@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Air heater temperature control on Raspberry Pi with Modbus TCP, Azure SQL and an ASP.NET Core monitoring dashboard.">
+<title>3 Results | Air Heater IIoT System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">Air Heater IIoT <span>Control &amp; Monitoring</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="methods.html">Methods</a></li>
+        <li><a href="results.html" aria-current="page">Results</a></li>
+        <li><a href="demo.html">Live demo</a></li>
+        <li><a href="code.html">Source code</a></li>
+        <li><a href="discussions.html">Discussions</a></li>
+        <li><a href="conclusions.html">Conclusions</a></li>
+        <li><a href="references.html">References</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+<h1 class="page-title">3 Results</h1>
+<p class="lead">Results from the stability analysis, the closed-loop simulation and the running system.</p>
+
+<nav class="toc" aria-label="On this page">
+  <strong>On this page</strong>
+  <ol>
+    <li><a href="#margins">Frequency response and stability margins</a></li>
+    <li><a href="#step">Closed-loop step response</a></li>
+    <li><a href="#control-app">Control application on the Pi</a></li>
+    <li><a href="#dashboard">Web dashboard in Azure</a></li>
+    <li><a href="#verification">Verification of requirements</a></li>
+  </ol>
+</nav>
+
+<section id="margins">
+  <h2>3.1 Frequency response and stability margins</h2>
+  <div class="table-wrap">
+  <table>
+    <caption>Table 6: Ziegler&ndash;Nichols results and stability margins</caption>
+    <thead><tr><th>Quantity</th><th>Value</th><th>Comment</th></tr></thead>
+    <tbody>
+      <tr><td>Phase crossover frequency &omega;<sub>180</sub></td><td>0.813 rad/s</td><td>&ang;H(j&omega;) = &minus;180&deg;</td></tr>
+      <tr><td>Ultimate gain K<sub>u</sub></td><td>5.12</td><td>1 / |H(j&omega;<sub>180</sub>)|</td></tr>
+      <tr><td>Ultimate period P<sub>u</sub></td><td>7.73 s</td><td>2&pi; / &omega;<sub>180</sub></td></tr>
+      <tr><td>K<sub>p</sub></td><td><strong>2.30</strong></td><td>0.45 &middot; K<sub>u</sub></td></tr>
+      <tr><td>T<sub>i</sub></td><td><strong>6.44 s</strong></td><td>P<sub>u</sub> / 1.2</td></tr>
+      <tr><td>Gain margin GM</td><td>1.89 (5.5 dB)</td><td><span class="warn">below the usual 2&ndash;4</span></td></tr>
+      <tr><td>Phase margin PM</td><td>30&deg;</td><td>lower limit of the usual 30&ndash;60&deg;</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <figure>
+    <img src="images/bode_airheater.png" alt="Bode diagram of the process H(s) and the loop L(s) with the Ziegler-Nichols PI controller" width="960" height="840" loading="lazy">
+    <figcaption>Figure 4: Bode diagram of the process H(s) and the open loop L(s) = H<sub>c</sub>(s)&middot;H(s). The delay causes the phase to fall steeply above about 0.5 rad/s.</figcaption>
+  </figure>
+  <p>The closed loop is stable, but the margins are at the lower limit of what is normally recommended. <a href="discussions.html#tuning">Discussions 4.1</a> explains why and what to do about it.</p>
+</section>
+
+<section id="step">
+  <h2>3.2 Closed-loop step response</h2>
+  <figure>
+    <img src="images/step_response_zn.png" alt="Simulated closed-loop step response from 21.5 to 28 degrees Celsius with control signal" width="960" height="720" loading="lazy">
+    <figcaption>Figure 5: Simulated step response, set point 28&nbsp;&deg;C from 21.5&nbsp;&deg;C (no noise). Top: temperature. Bottom: control signal.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Overshoot:</strong> 1.4&nbsp;% (about 0.1&nbsp;&deg;C).</li>
+    <li><strong>Settling:</strong> the temperature settles at the set point after about 30&nbsp;s.</li>
+    <li><strong>Saturation:</strong> the control signal is at 5&nbsp;V for the first 8&nbsp;s. Anti-windup stops the integral from growing during this period, which keeps the overshoot small despite the large step.</li>
+    <li><strong>Steady state:</strong> u &asymp; 1.86&nbsp;V, which matches (28&nbsp;&minus;&nbsp;21.5)/3.5. The integral action removes the steady-state error.</li>
+  </ul>
+</section>
+
+<section id="control-app">
+  <h2>3.3 Control application on the Pi</h2>
+  <figure>
+    <img src="images/control_app_gui.png" alt="Tkinter control application with process values, operator inputs and live plots of temperature and control signal" width="1000" height="650" loading="lazy">
+    <figcaption>Figure 6: Local HMI on the Raspberry Pi with simulated measurement noise. The plot shows raw and filtered temperature, the set point and the control signal.</figcaption>
+  </figure>
+  <p>With measurement noise (&sigma;&nbsp;=&nbsp;0.1&nbsp;&deg;C), the response oscillates a little more than in the noise-free analysis. The temperature peaks at about 28.3&nbsp;&deg;C before it settles. The filter removes most of the high-frequency noise, so the control signal stays smooth.</p>
+</section>
+
+<section id="dashboard">
+  <h2>3.4 Web dashboard in Azure</h2>
+  <figure>
+    <img src="images/webapp_dashboard.png" alt="Web dashboard showing latest temperature, set point, control signal, mode, a trend chart and statistics" width="1150" height="900" loading="lazy">
+    <figcaption>Figure 7: Web dashboard, 30-minute window with two set point steps (28&nbsp;&deg;C and 32&nbsp;&deg;C).</figcaption>
+  </figure>
+  <p>For the 30-minute window in Figure&nbsp;7, the dashboard shows 1800 stored samples (one per second, no gaps). The mean absolute deviation from the set point is 0.04&nbsp;&deg;C. Both set point steps are tracked without visible overshoot at this time scale.</p>
+  <p>A screen recording of the running system and an interactive simulation are on the <a href="demo.html">live demo</a> page.</p>
+</section>
+
+<section id="verification">
+  <h2>3.5 Verification of requirements</h2>
+  <div class="table-wrap">
+  <table>
+    <caption>Table 7: Verification against the requirements in <a href="introduction.html#requirements">Table 1</a></caption>
+    <thead><tr><th>#</th><th>Test</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>R1</td><td>Analysis script gives K<sub>u</sub>, P<sub>u</sub>, PI parameters, GM/PM and Bode diagram</td><td class="ok">Passed</td></tr>
+      <tr><td>R2&ndash;R3</td><td>Step response with simulator, PI and filter as expected (Figure 5)</td><td class="ok">Passed</td></tr>
+      <tr><td>R4</td><td>Control application runs on the Pi 5 with GUI (Figure 6); systemd unit for headless operation</td><td class="ok">Passed</td></tr>
+      <tr><td>R5</td><td>Database application reads IR0&ndash;IR5 from the Pi over the network</td><td class="ok">Passed</td></tr>
+      <tr><td>R6</td><td><code>airheater_reader</code> gets "permission denied" on <code>MEASUREMENT</code> but can read the view</td><td class="ok">Passed</td></tr>
+      <tr><td>R6</td><td>Interrupted database connection: samples are buffered and sent later</td><td>Implemented, to be included in the acceptance test</td></tr>
+      <tr><td>R7&ndash;R8</td><td>Web application in App Service shows live data from Azure SQL (Figure 7)</td><td class="ok">Passed</td></tr>
+      <tr><td>&ndash;</td><td>Operation on the physical air heater with a DAQ device</td><td class="warn">Not yet tested</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<nav class="pager" aria-label="Page navigation">
+  <a href="methods.html">&larr; Methods</a>
+  <a href="demo.html">Live demo &rarr;</a>
+</nav>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+
+</body>
+</html>

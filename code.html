@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Air heater temperature control on Raspberry Pi with Modbus TCP, Azure SQL and an ASP.NET Core monitoring dashboard.">
+<title>Source code | Air Heater IIoT System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html">Air Heater IIoT <span>Control &amp; Monitoring</span></a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="methods.html">Methods</a></li>
+        <li><a href="results.html">Results</a></li>
+        <li><a href="demo.html">Live demo</a></li>
+        <li><a href="code.html" aria-current="page">Source code</a></li>
+        <li><a href="discussions.html">Discussions</a></li>
+        <li><a href="conclusions.html">Conclusions</a></li>
+        <li><a href="references.html">References</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main>
+<h1 class="page-title">Source code</h1>
+<p class="lead">The complete source code in an editor-style viewer with line numbers. Pick a file on the left.</p>
+
+<p>The code is split into one folder per subsystem, as in <a href="methods.html#architecture">Figure 2</a>. Each file can also be opened as raw text or downloaded from the link at the top of the viewer. Passwords and connection strings are not in the code. They are read from environment variables or the App Service configuration, and the SQL scripts contain only placeholders.</p>
+
+<div class="editor" id="editor">
+  <nav aria-label="Files" id="fileList"></nav>
+  <div class="pane">
+    <div class="tabbar"><span id="fileName">&ndash;</span><a id="rawLink" href="#">Open raw file</a></div>
+    <pre id="codeView" tabindex="0"><code>Select a file.</code></pre>
+  </div>
+</div>
+<noscript><p class="note">The viewer needs JavaScript. The files are in the <a href="src/">src</a> folder.</p></noscript>
+
+<h2>Where to start</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Subsystem</th><th>Key files</th><th>Described in</th></tr></thead>
+  <tbody>
+    <tr><td>Analysis and tuning</td><td><a href="#analysis/frekvensanalyse_zn.py">frekvensanalyse_zn.py</a></td><td><a href="methods.html#tuning">Methods 2.3</a></td></tr>
+    <tr><td>Control application</td><td><a href="#control_app/control_app.py">control_app.py</a>, <a href="#control_app/pi_controller.py">pi_controller.py</a>, <a href="#control_app/lowpass_filter.py">lowpass_filter.py</a>, <a href="#control_app/airheater_model.py">airheater_model.py</a></td><td><a href="methods.html#control-app">Methods 2.4</a></td></tr>
+    <tr><td>Modbus server</td><td><a href="#control_app/modbus_interface.py">modbus_interface.py</a></td><td><a href="methods.html#modbus">Methods 2.5</a></td></tr>
+    <tr><td>Database application</td><td><a href="#database_app/db_app.py">db_app.py</a></td><td><a href="methods.html#db-app">Methods 2.6</a></td></tr>
+    <tr><td>Database</td><td><a href="#database/01_create_tables.sql">01_create_tables.sql</a>, <a href="#database/02_create_users.sql">02_create_users.sql</a></td><td><a href="methods.html#database">Methods 2.7</a></td></tr>
+    <tr><td>Web application</td><td><a href="#webapp/Program.cs">Program.cs</a>, <a href="#webapp/MeasurementRepository.cs">MeasurementRepository.cs</a></td><td><a href="methods.html#webapp">Methods 2.8</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+<nav class="pager" aria-label="Page navigation">
+  <a href="demo.html">&larr; Live demo</a>
+  <a href="discussions.html">Discussions &rarr;</a>
+</nav>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Last updated December 2026</span>
+  </div>
+</footer>
+<script src="js/sources.js"></script>
+<script src="js/code-viewer.js"></script>
+</body>
+</html>
