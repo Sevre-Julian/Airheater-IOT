@@ -1,24 +1,3 @@
-"""
-Frekvensrespons, stabilitetsanalyse og Ziegler–Nichols (frekvensresponsmetoden)
-for Air Heater-modellen.
-
-Modell (1. ordens + tidsforsinkelse):
-    θt * dTout/dt = -Tout + Kh * u(t - θd) + Tenv
-
-Overføringsfunksjon fra u til Tout (avvik fra Tenv):
-    H(s) = Kh * e^(-θd s) / (θt s + 1)
-
-Skriptet:
-  1. Finner fasekryssfrekvensen ω180 der ∠H(jω) = -180°.
-  2. Beregner kritisk forsterkning Ku = 1/|H(jω180)| og periode Pu = 2π/ω180.
-  3. Beregner PI-parametre etter Ziegler–Nichols: Kp = 0.45 Ku, Ti = Pu / 1.2.
-  4. Beregner forsterknings-/fasemargin for sløyfen L = Hc*H med valgt PI.
-  5. Plotter Bode-diagram for H og L, og lagrer figurene som PNG.
-
-Forsinkelsen behandles eksakt (e^{-jωθd}), ikke med Padé-tilnærming.
-
-Kjør:  python frekvensanalyse_zn.py
-"""
 import numpy as np
 from scipy.optimize import brentq
 import matplotlib

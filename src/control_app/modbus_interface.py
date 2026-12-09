@@ -1,27 +1,3 @@
-"""
-Modbus TCP-server for kontrollapplikasjonen (kjører på Raspberry Pi).
-
-Registerkart (enhets-ID 1, 0-basert adressering)
--------------------------------------------------
-Input Registers (FC4, kun lese) – prosessdata:
-    IR0  Tout filtrert      [°C × 100]
-    IR1  Tout rå (målt)     [°C × 100]
-    IR2  Pådrag u           [V × 1000]
-    IR3  Aktivt setpunkt    [°C × 100]
-    IR4  Heartbeat-teller   (øker hver syklus, 0–65535)
-    IR5  Modus              (1 = auto, 2 = manuell)
-
-Holding Registers (FC3 lese / FC6 skrive) – operatørkommandoer:
-    HR0  Setpunkt           [°C × 100]   gyldig 20.00–38.00 °C
-    HR1  Manuelt pådrag     [V × 1000]   gyldig 0–5000
-    HR2  Modus              1 = auto, 2 = manuell
-
-Verdier skrevet utenfor gyldig område avvises (klemmes) av kontrollapplikasjonen,
-slik at en feil klient aldri kan gi et ugyldig pådrag.
-
-Merk: Modbus TCP har ingen autentisering eller kryptering. Begrens tilgang med
-brannmur (f.eks. ufw: tillat port 5020 kun fra databaseapplikasjonens IP).
-"""
 import threading
 
 from pymodbus.datastore import ModbusDeviceContext, ModbusSequentialDataBlock, ModbusServerContext

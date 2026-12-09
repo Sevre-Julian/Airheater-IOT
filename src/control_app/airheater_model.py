@@ -1,15 +1,3 @@
-"""
-Diskret simulator for Air Heater.
-
-Kontinuerlig modell:
-    θt * dTout/dt = -Tout + Kh * u(t - θd) + Tenv
-
-Diskretisert med Euler forover (Ts << θt, så metoden er stabil og nøyaktig nok):
-    Tout[k+1] = Tout[k] + (Ts/θt) * ( -Tout[k] + Kh * u[k - Nd] + Tenv ),   Nd = round(θd / Ts)
-
-Tidsforsinkelsen realiseres med en FIFO-buffer av lengde Nd.
-Valgfri målestøy (gaussisk) legges på den målte verdien for å kunne teste lavpassfilteret.
-"""
 from collections import deque
 import random
 

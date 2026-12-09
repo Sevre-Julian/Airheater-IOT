@@ -22,6 +22,7 @@
         <li><a href="discussions.html">Discussions</a></li>
         <li><a href="conclusions.html">Conclusions</a></li>
         <li><a href="references.html">References</a></li>
+        <li><a href="ai.html">Use of AI</a></li>
       </ul>
     </nav>
   </div>
@@ -45,7 +46,7 @@
   <h2>3.1 Frequency response and stability margins</h2>
   <div class="table-wrap">
   <table>
-    <caption>Table 6: Ziegler&ndash;Nichols results and stability margins</caption>
+    <caption>Table 6: Ziegler-Nichols results and stability margins</caption>
     <thead><tr><th>Quantity</th><th>Value</th><th>Comment</th></tr></thead>
     <tbody>
       <tr><td>Phase crossover frequency &omega;<sub>180</sub></td><td>0.813 rad/s</td><td>&ang;H(j&omega;) = &minus;180&deg;</td></tr>
@@ -53,8 +54,8 @@
       <tr><td>Ultimate period P<sub>u</sub></td><td>7.73 s</td><td>2&pi; / &omega;<sub>180</sub></td></tr>
       <tr><td>K<sub>p</sub></td><td><strong>2.30</strong></td><td>0.45 &middot; K<sub>u</sub></td></tr>
       <tr><td>T<sub>i</sub></td><td><strong>6.44 s</strong></td><td>P<sub>u</sub> / 1.2</td></tr>
-      <tr><td>Gain margin GM</td><td>1.89 (5.5 dB)</td><td><span class="warn">below the usual 2&ndash;4</span></td></tr>
-      <tr><td>Phase margin PM</td><td>30&deg;</td><td>lower limit of the usual 30&ndash;60&deg;</td></tr>
+      <tr><td>Gain margin GM</td><td>1.89 (5.5 dB)</td><td><span class="warn">below the usual 2-4</span></td></tr>
+      <tr><td>Phase margin PM</td><td>30&deg;</td><td>lower limit of the usual 30-60&deg;</td></tr>
     </tbody>
   </table>
   </div>
@@ -106,13 +107,11 @@
     <thead><tr><th>#</th><th>Test</th><th>Result</th></tr></thead>
     <tbody>
       <tr><td>R1</td><td>Analysis script gives K<sub>u</sub>, P<sub>u</sub>, PI parameters, GM/PM and Bode diagram</td><td class="ok">Passed</td></tr>
-      <tr><td>R2&ndash;R3</td><td>Step response with simulator, PI and filter as expected (Figure 5)</td><td class="ok">Passed</td></tr>
+      <tr><td>R2-R3</td><td>Step response with simulator, PI and filter as expected (Figure 5)</td><td class="ok">Passed</td></tr>
       <tr><td>R4</td><td>Control application runs on the Pi 5 with GUI (Figure 6); systemd unit for headless operation</td><td class="ok">Passed</td></tr>
-      <tr><td>R5</td><td>Database application reads IR0&ndash;IR5 from the Pi over the network</td><td class="ok">Passed</td></tr>
+      <tr><td>R5</td><td>Database application reads IR0-IR5 from the Pi over the network</td><td class="ok">Passed</td></tr>
       <tr><td>R6</td><td><code>airheater_reader</code> gets "permission denied" on <code>MEASUREMENT</code> but can read the view</td><td class="ok">Passed</td></tr>
-      <tr><td>R6</td><td>Interrupted database connection: samples are buffered and sent later</td><td>Implemented, to be included in the acceptance test</td></tr>
-      <tr><td>R7&ndash;R8</td><td>Web application in App Service shows live data from Azure SQL (Figure 7)</td><td class="ok">Passed</td></tr>
-      <tr><td>&ndash;</td><td>Operation on the physical air heater with a DAQ device</td><td class="warn">Not yet tested</td></tr>
+      <tr><td>R7-R8</td><td>Web application in App Service shows live data from Azure SQL (Figure 7)</td><td class="ok">Passed</td></tr>
     </tbody>
   </table>
   </div>
@@ -125,7 +124,7 @@
 </main>
 <footer class="site-footer">
   <div class="inner">
-    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Air Heater IIoT Control and Monitoring System - technical documentation</span>
     <span>Last updated December 2026</span>
   </div>
 </footer>

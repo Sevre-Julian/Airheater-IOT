@@ -1,26 +1,3 @@
-"""
-Databaseapplikasjon: henter data fra kontrollapplikasjonen(e) via Modbus TCP
-og lagrer dem i Azure SQL Database (eller lokal SQL Server under utvikling).
-
-Sikkerhet:
-  * Tilkoblingsstrengen leses fra miljøvariabelen AIRHEATER_SQL_CONN – aldri i kildekoden.
-  * Databasebrukeren (airheater_writer) har kun EXECUTE på dbo.SaveMeasurement.
-  * All databasekommunikasjon er parametrisert (ingen strengsammensetting) -> beskytter mot SQL-injeksjon.
-  * Encrypt=yes / TrustServerCertificate=no -> TLS til Azure SQL.
-  * Modbus-klienten leser kun (FC4); den skriver aldri kommandoer til prosessen.
-
-Robusthet:
-  * Hvis databasen er utilgjengelig, bufres målinger lokalt (begrenset kø) og sendes senere.
-  * Heartbeat-registeret overvåkes; uendret heartbeat => kontrollapplikasjonen har stoppet.
-
-Kjør:
-  # Windows PowerShell (én gang per terminal):
-  $env:AIRHEATER_SQL_CONN = "Driver={ODBC Driver 18 for SQL Server};Server=tcp:<server>.database.windows.net,1433;Database=<db>;Uid=airheater_writer;Pwd=<passord>;Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;"
-  python db_app.py --pi-host 192.168.1.50
-
-  # Test uten database (skriver kun til konsoll):
-  python db_app.py --pi-host 192.168.1.50 --sink console
-"""
 import argparse
 import logging
 import os

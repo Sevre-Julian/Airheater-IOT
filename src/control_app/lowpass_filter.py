@@ -1,16 +1,3 @@
-"""
-Første ordens lavpassfilter (diskret).
-
-Kontinuerlig:  Tf * dy/dt + y = x
-Diskret (Euler bakover):
-    y[k] = (1 - a) * y[k-1] + a * x[k],   a = Ts / (Tf + Ts)
-
-Valg av Tf: stor nok til å dempe støy, men liten i forhold til prosessens
-tidskonstant (θt ≈ 22 s) slik at filteret ikke gir merkbar ekstra fasedreining.
-Tf ≈ 5·Ts er et vanlig utgangspunkt.
-"""
-
-
 class LowPassFilter:
     def __init__(self, tf, ts):
         if tf < 0 or ts <= 0:

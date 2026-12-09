@@ -22,26 +22,21 @@
         <li><a href="discussions.html">Discussions</a></li>
         <li><a href="conclusions.html">Conclusions</a></li>
         <li><a href="references.html">References</a></li>
+        <li><a href="ai.html">Use of AI</a></li>
       </ul>
     </nav>
   </div>
 </header>
 <main>
-<section class="hero">
-  <h1>Air Heater IIoT Control and Monitoring System</h1>
-  <p>Local PI temperature control on a Raspberry Pi&nbsp;5, Modbus&nbsp;TCP as industrial middleware, a central Azure SQL database and a web dashboard that can be opened from anywhere.</p>
-  <div class="tags"><span>Python</span><span>Raspberry Pi 5</span><span>Modbus TCP</span><span>Azure SQL Database</span><span>ASP.NET Core</span><span>Azure App Service</span><span>IEC 62443-inspired security</span></div>
-</section>
-
 <section id="summary">
   <h2>Summary</h2>
   <p>The customer operates several electrically heated air heaters and needs each unit to keep its outlet temperature at a set point, while operations staff monitor all units from one place. The delivered system meets this with three independent layers:</p>
   <ol>
-    <li><strong>Control</strong> &ndash; a Python control application on a Raspberry&nbsp;Pi&nbsp;5 runs a discrete PI controller with low-pass filtering at 10&nbsp;Hz. It keeps controlling even if the network or the cloud is unavailable.</li>
-    <li><strong>Data transfer and storage</strong> &ndash; process values are exposed through a Modbus&nbsp;TCP server. A separate database application reads them every second and stores them in Azure SQL Database through a stored procedure.</li>
-    <li><strong>Monitoring</strong> &ndash; an ASP.NET Core web application in Azure App Service shows the latest values, trends and statistics per unit.</li>
+    <li><strong>Control</strong> - a Python control application on a Raspberry&nbsp;Pi&nbsp;5 runs a discrete PI controller with low-pass filtering at 10&nbsp;Hz. It keeps controlling even if the network or the cloud is unavailable.</li>
+    <li><strong>Data transfer and storage</strong> - process values are exposed through a Modbus&nbsp;TCP server. A separate database application reads them every second and stores them in Azure SQL Database through a stored procedure.</li>
+    <li><strong>Monitoring</strong> - an ASP.NET Core web application in Azure App Service shows the latest values, trends and statistics per unit.</li>
   </ol>
-  <p>The controller was tuned with the Ziegler&ndash;Nichols frequency response method <a class="cite" href="references.html#ref-zn">[3]</a>. The resulting values were <strong>K<sub>p</sub>&nbsp;=&nbsp;2.30</strong> and <strong>T<sub>i</sub>&nbsp;=&nbsp;6.44&nbsp;s</strong>. In simulation, a step from 21.5&nbsp;&deg;C to 28&nbsp;&deg;C settles in about 30&nbsp;s with 1.4&nbsp;% overshoot.</p>
+  <p>The controller was tuned with the Ziegler-Nichols frequency response method <a class="cite" href="references.html#ref-zn">[3]</a>. The resulting values were <strong>K<sub>p</sub>&nbsp;=&nbsp;2.30</strong> and <strong>T<sub>i</sub>&nbsp;=&nbsp;6.44&nbsp;s</strong>. In simulation, a step from 21.5&nbsp;&deg;C to 28&nbsp;&deg;C settles in about 30&nbsp;s with 1.4&nbsp;% overshoot.</p>
 </section>
 
 <section id="sketch">
@@ -100,7 +95,7 @@
       <path class="a" d="M800 120 H847"/>
       <text class="l" x="825" y="195">HTTPS</text>
     </svg>
-    <figcaption>Figure 1: Simplified system sketch &ndash; control on site, storage and monitoring in the cloud.</figcaption>
+    <figcaption>Figure 1: Simplified system sketch - control on site, storage and monitoring in the cloud.</figcaption>
   </figure>
 </section>
 
@@ -128,6 +123,7 @@
     <a class="card" href="discussions.html"><h3>4 Discussions</h3><p>Design choices, cyber security, GDPR and limitations.</p></a>
     <a class="card" href="conclusions.html"><h3>5 Conclusions</h3><p>What was achieved and recommended next steps.</p></a>
     <a class="card" href="references.html"><h3>References</h3><p>Standards, documentation and literature.</p></a>
+    <a class="card" href="ai.html"><h3>Use of AI</h3><p>AI model used and what it was used for.</p></a>
   </div>
 </section>
 
@@ -138,7 +134,7 @@
 </main>
 <footer class="site-footer">
   <div class="inner">
-    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Air Heater IIoT Control and Monitoring System - technical documentation</span>
     <span>Last updated December 2026</span>
   </div>
 </footer>

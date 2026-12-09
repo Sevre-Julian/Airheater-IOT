@@ -1,20 +1,3 @@
-"""
-Kontrollapplikasjon for Air Heater – kjøres på Raspberry Pi 5.
-
-Arkitektur:
-    [Simulator (eller ekte I/O)] -> [Lavpassfilter] -> [PI-regulator] -> pådrag u
-                                                   +-> [Modbus TCP-server] -> databaseapplikasjon
-
-Tråder:
-    * kontrollsløyfe  – fast samplingstid Ts (monotont ur, ingen drift)
-    * modbus-server   – pymodbus, port 5020 (502 krever root)
-    * hovedtråd       – Tkinter-GUI, eller enkel konsollogg med --nogui
-
-Kjør:
-    python control_app.py                # med GUI (Pi-skrivebord / VNC)
-    python control_app.py --nogui        # hodeløst, f.eks. som systemd-tjeneste
-    python control_app.py --kp 2.3 --ti 6.4 --setpoint 30
-"""
 import argparse
 import logging
 import threading

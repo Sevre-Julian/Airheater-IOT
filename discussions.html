@@ -22,6 +22,7 @@
         <li><a href="discussions.html" aria-current="page">Discussions</a></li>
         <li><a href="conclusions.html">Conclusions</a></li>
         <li><a href="references.html">References</a></li>
+        <li><a href="ai.html">Use of AI</a></li>
       </ul>
     </nav>
   </div>
@@ -43,11 +44,11 @@
 
 <section id="tuning">
   <h2>4.1 Controller tuning and robustness</h2>
-  <p>The Ziegler&ndash;Nichols PI settings give a fast response with little overshoot in the noise-free simulation (<a href="results.html#step">Figure 5</a>). The stability margins are low, however: GM&nbsp;=&nbsp;1.89 and PM&nbsp;=&nbsp;30&deg;. This is a known property of Ziegler&ndash;Nichols tuning, which aims at quarter-amplitude damping. The margins also depend on the model: the time delay &theta;<sub>d</sub> sets the phase crossover frequency, so a real unit with a longer delay or a higher gain than modelled moves closer to the stability limit. You can see this in the <a href="demo.html#simulator">live demo</a>: with K<sub>p</sub> close to K<sub>u</sub>&nbsp;=&nbsp;5.12, the loop oscillates.</p>
+  <p>The Ziegler-Nichols PI settings give a fast response with little overshoot in the noise-free simulation (<a href="results.html#step">Figure 5</a>). The stability margins are low, however: GM&nbsp;=&nbsp;1.89 and PM&nbsp;=&nbsp;30&deg;. This is a known property of Ziegler-Nichols tuning, which aims at quarter-amplitude damping. The margins also depend on the model: the time delay &theta;<sub>d</sub> sets the phase crossover frequency, so a real unit with a longer delay or a higher gain than modelled moves closer to the stability limit. You can see this in the <a href="demo.html#simulator">live demo</a>: with K<sub>p</sub> close to K<sub>u</sub>&nbsp;=&nbsp;5.12, the loop oscillates.</p>
   <p>Recommendation before commissioning on a physical unit:</p>
   <ul>
     <li>Identify K<sub>h</sub>, &theta;<sub>t</sub> and &theta;<sub>d</sub> on each unit with a step test.</li>
-    <li>Use a more conservative tuning, for example by reducing K<sub>p</sub> by 30&ndash;50&nbsp;%, or by using the SIMC rules <a class="cite" href="references.html#ref-simc">[12]</a>. Target GM&nbsp;&ge;&nbsp;2 and PM&nbsp;&ge;&nbsp;45&deg;. The cost is a somewhat slower response.</li>
+    <li>Use a more conservative tuning, for example by reducing K<sub>p</sub> by 30-50&nbsp;%, or by using the SIMC rules <a class="cite" href="references.html#ref-simc">[12]</a>. Target GM&nbsp;&ge;&nbsp;2 and PM&nbsp;&ge;&nbsp;45&deg;. The cost is a somewhat slower response.</li>
     <li>Add a supervisory high-temperature trip that is independent of the PI controller, so that a sensor fault or software fault cannot overheat the unit.</li>
   </ul>
 </section>
@@ -78,11 +79,11 @@
     <tbody>
       <tr><td>SQL injection</td><td>Only parameterised calls; writes only through a stored procedure; allow-list validation of web input</td><td>Low</td></tr>
       <tr><td>Misuse of database account</td><td>Separate users: the writer can only EXECUTE the procedure and the reader can only SELECT from the view. The server admin is not used by any application.</td><td>Low</td></tr>
-      <tr><td>Leaked passwords</td><td>Secrets in environment variables, user-secrets and the App Service configuration; <code>.gitignore</code>; placeholders in the scripts</td><td>Medium &ndash; still password-based</td></tr>
+      <tr><td>Leaked passwords</td><td>Secrets in environment variables, user-secrets and the App Service configuration; <code>.gitignore</code>; placeholders in the scripts</td><td>Medium - still password-based</td></tr>
       <tr><td>Eavesdropping</td><td>TLS to Azure SQL (<code>Encrypt=yes</code>, certificate validated); HTTPS and HSTS for the web application</td><td>Low</td></tr>
-      <tr><td>Manipulation via Modbus</td><td>Firewall on the Pi allows port 5020 only from the database PC; commands are clamped to safe ranges; the database application never writes to the Pi</td><td>Medium &ndash; Modbus has no authentication</td></tr>
+      <tr><td>Manipulation via Modbus</td><td>Firewall on the Pi allows port 5020 only from the database PC; commands are clamped to safe ranges; the database application never writes to the Pi</td><td>Medium - Modbus has no authentication</td></tr>
       <tr><td>XSS and clickjacking</td><td>Razor output encoding; CSP without external scripts; <code>X-Frame-Options: DENY</code></td><td>Low</td></tr>
-      <tr><td>Unauthorised viewing of the dashboard</td><td>The data is not sensitive, but the dashboard is currently public</td><td><span class="warn">Medium &ndash; add login</span></td></tr>
+      <tr><td>Unauthorised viewing of the dashboard</td><td>The data is not sensitive, but the dashboard is currently public</td><td><span class="warn">Medium - add login</span></td></tr>
       <tr><td>Loss of cloud connection</td><td>Control is local; the database application buffers up to 10&nbsp;000 samples</td><td>Low</td></tr>
     </tbody>
   </table>
@@ -112,7 +113,7 @@
 </main>
 <footer class="site-footer">
   <div class="inner">
-    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Air Heater IIoT Control and Monitoring System - technical documentation</span>
     <span>Last updated December 2026</span>
   </div>
 </footer>

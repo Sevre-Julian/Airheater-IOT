@@ -1,9 +1,3 @@
-/* =====================================================================
-   Air Heater – databaseskjema (Azure SQL Database / SQL Server)
-   Kjør i Azure Data Studio / SSMS / Azure-portalens Query editor
-   koblet til databasen (ikke master).
-   ===================================================================== */
-
 -- Prosesser (én rad per Air Heater / kontrollapplikasjon)
 IF OBJECT_ID('dbo.PROCESS') IS NULL
 CREATE TABLE dbo.PROCESS

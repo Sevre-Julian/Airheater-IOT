@@ -1,16 +1,3 @@
-"""
-Diskret PI-regulator implementert fra bunnen av.
-
-Kontinuerlig:  u(t) = Kp*e(t) + (Kp/Ti) ∫ e dτ
-Diskret (Euler bakover på integralet):
-    I[k] = I[k-1] + (Kp*Ts/Ti) * e[k]
-    u[k] = Kp*e[k] + I[k]
-
-Anti-windup: integralet oppdateres ikke når pådraget er i metning og feilen
-ville drevet det videre inn i metningen (betinget integrasjon).
-"""
-
-
 class PIController:
     def __init__(self, kp, ti, ts, u_min=0.0, u_max=5.0):
         if ti <= 0 or ts <= 0:

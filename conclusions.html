@@ -22,6 +22,7 @@
         <li><a href="discussions.html">Discussions</a></li>
         <li><a href="conclusions.html" aria-current="page">Conclusions</a></li>
         <li><a href="references.html">References</a></li>
+        <li><a href="ai.html">Use of AI</a></li>
       </ul>
     </nav>
   </div>
@@ -33,8 +34,8 @@
 <section id="conclusions">
   <h2>5.1 Conclusions</h2>
   <ul>
-    <li>The system meets the customer's requirements R1&ndash;R9 (<a href="results.html#verification">Table 7</a>). It controls the air heater locally, transfers data over Modbus&nbsp;TCP, stores it in Azure SQL Database and presents it in a web application in Azure.</li>
-    <li>Ziegler&ndash;Nichols tuning gave K<sub>p</sub>&nbsp;=&nbsp;2.30 and T<sub>i</sub>&nbsp;=&nbsp;6.44&nbsp;s. With these settings the simulated step response has 1.4&nbsp;% overshoot and settles in about 30&nbsp;s. The stability margins (GM&nbsp;1.89, PM&nbsp;30&deg;) are low, so a more conservative tuning is recommended for the physical unit.</li>
+    <li>The system meets the customer's requirements R1-R9 (<a href="results.html#verification">Table 7</a>). It controls the air heater locally, transfers data over Modbus&nbsp;TCP, stores it in Azure SQL Database and presents it in a web application in Azure.</li>
+    <li>Ziegler-Nichols tuning gave K<sub>p</sub>&nbsp;=&nbsp;2.30 and T<sub>i</sub>&nbsp;=&nbsp;6.44&nbsp;s. With these settings the simulated step response has 1.4&nbsp;% overshoot and settles in about 30&nbsp;s. The stability margins (GM&nbsp;1.89, PM&nbsp;30&deg;) are low, so a more conservative tuning is recommended for the physical unit.</li>
     <li>The layered architecture keeps control independent of the network and the cloud. Separate conduits and database users with minimal permissions limit what an attacker can reach from each component.</li>
     <li>The database applies the main protections against SQL injection and misuse of accounts: a stored procedure as the only write path, a view as the only read path, and parameterised queries.</li>
   </ul>
@@ -59,7 +60,7 @@
 </main>
 <footer class="site-footer">
   <div class="inner">
-    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Air Heater IIoT Control and Monitoring System - technical documentation</span>
     <span>Last updated December 2026</span>
   </div>
 </footer>

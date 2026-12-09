@@ -1,14 +1,3 @@
-/* =====================================================================
-   Brukere med minste nødvendige rettigheter (least privilege)
-   - Ikke bruk serveradministratoren (tilsvarer "sa") i applikasjonene.
-   - Azure SQL: "contained database users" opprettes direkte i databasen
-     (kjør i airheaterdb, ikke i master).
-   - Skriptet kan kjøres flere ganger: finnes brukeren fra før, settes
-     bare passordet på nytt, og rettighetene gis på nytt.
-   - Bytt ut passordene med sterke, unike passord (min. 16 tegn). Ikke sjekk
-     dem inn i Git. Lagre dem i miljøvariabler / App Service-konfig / Key Vault.
-   ===================================================================== */
-
 -- 1) Databaseapplikasjonen: kan KUN kjøre innsettingsprosedyren
 IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = 'airheater_writer')
     CREATE USER airheater_writer WITH PASSWORD = '<<BYTT-UT-STERKT-PASSORD-1>>';

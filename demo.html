@@ -22,6 +22,7 @@
         <li><a href="discussions.html">Discussions</a></li>
         <li><a href="conclusions.html">Conclusions</a></li>
         <li><a href="references.html">References</a></li>
+        <li><a href="ai.html">Use of AI</a></li>
       </ul>
     </nav>
   </div>
@@ -77,10 +78,10 @@
 
     <div>
       <div class="kpis" style="margin-top:0">
-        <div class="kpi"><div class="label">T<sub>out</sub> filtered</div><div class="value" id="kT">&ndash;</div></div>
-        <div class="kpi"><div class="label">Set point</div><div class="value" id="kR">&ndash;</div></div>
-        <div class="kpi"><div class="label">Control signal u</div><div class="value" id="kU">&ndash;</div></div>
-        <div class="kpi"><div class="label">Mean |error|, last 60 s</div><div class="value" id="kE">&ndash;</div></div>
+        <div class="kpi"><div class="label">T<sub>out</sub> filtered</div><div class="value" id="kT">-</div></div>
+        <div class="kpi"><div class="label">Set point</div><div class="value" id="kR">-</div></div>
+        <div class="kpi"><div class="label">Control signal u</div><div class="value" id="kU">-</div></div>
+        <div class="kpi"><div class="label">Mean |error|, last 60 s</div><div class="value" id="kE">-</div></div>
       </div>
       <canvas id="chart" width="900" height="420" aria-label="Live chart of temperature, set point and control signal"></canvas>
     </div>
@@ -91,10 +92,12 @@
 <section id="video">
   <h2>Video of the running system</h2>
   <p>The recording shows the whole chain: the control application on the Raspberry&nbsp;Pi, the database application reading Modbus&nbsp;TCP and writing to Azure SQL, and the web dashboard in Azure App Service updating live while the set point is changed.</p>
-  <video controls preload="metadata">
-    <source src="media/airheater_demo.mp4" type="video/mp4">
-    Your browser cannot play the video. <a href="media/airheater_demo.mp4">Download the video</a>.
-  </video>
+  <div class="video-frame">
+    <iframe src="https://usn.cloud.panopto.eu/Panopto/Pages/Embed.aspx?id=1bc51d0d-eff1-48df-8d2a-b50600e1faf5&amp;autoplay=false&amp;offerviewer=true&amp;showtitle=false&amp;showbrand=false&amp;captions=false&amp;interactivity=all"
+            title="Video of the running air heater system"
+            allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
+  </div>
+  <p>If the video does not load, <a href="https://usn.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=1bc51d0d-eff1-48df-8d2a-b50600e1faf5" target="_blank" rel="noopener">open it in Panopto</a>.</p>
 </section>
 
 <nav class="pager" aria-label="Page navigation">
@@ -104,7 +107,7 @@
 </main>
 <footer class="site-footer">
   <div class="inner">
-    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Air Heater IIoT Control and Monitoring System - technical documentation</span>
     <span>Last updated December 2026</span>
   </div>
 </footer>

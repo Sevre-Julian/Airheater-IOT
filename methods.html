@@ -22,6 +22,7 @@
         <li><a href="discussions.html">Discussions</a></li>
         <li><a href="conclusions.html">Conclusions</a></li>
         <li><a href="references.html">References</a></li>
+        <li><a href="ai.html">Use of AI</a></li>
       </ul>
     </nav>
   </div>
@@ -66,9 +67,9 @@
         .ar{stroke:#1d2733;stroke-width:1.8;fill:none;marker-end:url(#a2)}
       </style>
       <rect class="zn" x="10" y="25" width="305" height="420" rx="12" fill="#eaf1f9"/>
-      <text class="zt" x="25" y="50">Control zone &ndash; Raspberry Pi 5</text>
+      <text class="zt" x="25" y="50">Control zone - Raspberry Pi 5</text>
       <rect class="zn" x="335" y="25" width="215" height="420" rx="12" fill="#eef6ee"/>
-      <text class="zt" x="350" y="50">Site network &ndash; PC</text>
+      <text class="zt" x="350" y="50">Site network - PC</text>
       <rect class="zn" x="570" y="25" width="250" height="420" rx="12" fill="#fdf1e2"/>
       <text class="zt" x="585" y="50">Microsoft Azure</text>
       <rect class="zn" x="840" y="25" width="150" height="420" rx="12" fill="#f1f1f4"/>
@@ -90,7 +91,7 @@
 
       <path class="ar" d="M165 125 V153"/><text class="lb" x="172" y="144">T out (measured)</text>
       <path class="ar" d="M165 210 V238"/><text class="lb" x="172" y="229">filtered</text>
-      <path class="ar" d="M40 267 H24 V97 H38"/><text class="lb" x="14" y="185" transform="rotate(-90 14 185)">u (0&#8211;5 V)</text>
+      <path class="ar" d="M40 267 H24 V97 H38"/><text class="lb" x="14" y="185" transform="rotate(-90 14 185)">u (0-5 V)</text>
       <path class="ar" d="M165 295 V323"/><text class="lb" x="172" y="314">publish</text>
 
       <rect class="bx" x="355" y="300" width="175" height="105" rx="8"/>
@@ -141,7 +142,7 @@
       <tr><td>&theta;<sub>t</sub></td><td>Time constant</td><td>22 s</td></tr>
       <tr><td>&theta;<sub>d</sub></td><td>Time delay</td><td>2 s</td></tr>
       <tr><td>T<sub>env</sub></td><td>Ambient temperature</td><td>21.5 &deg;C</td></tr>
-      <tr><td>u</td><td>Control signal (saturated)</td><td>0&ndash;5 V</td></tr>
+      <tr><td>u</td><td>Control signal (saturated)</td><td>0-5 V</td></tr>
       <tr><td>T<sub>s</sub></td><td>Sampling time</td><td>0.1 s</td></tr>
       <tr><td>&sigma;</td><td>Simulated measurement noise (std. dev.)</td><td>0.1 &deg;C</td></tr>
     </tbody>
@@ -152,7 +153,7 @@
 
 <section id="tuning">
   <h2>2.3 Frequency response and controller tuning</h2>
-  <p>The analysis script calculates the frequency response H(j&omega;) analytically. It uses the exact delay term e<sup>&minus;j&omega;&theta;<sub>d</sub></sup>, not a Pad&eacute; approximation. The Ziegler&ndash;Nichols frequency response method <a class="cite" href="references.html#ref-zn">[3]</a> then follows these steps:</p>
+  <p>The analysis script calculates the frequency response H(j&omega;) analytically. It uses the exact delay term e<sup>&minus;j&omega;&theta;<sub>d</sub></sup>, not a Pad&eacute; approximation. The Ziegler-Nichols frequency response method <a class="cite" href="references.html#ref-zn">[3]</a> then follows these steps:</p>
   <ol>
     <li>Find the phase crossover frequency &omega;<sub>180</sub>, where &ang;H(j&omega;) = &minus;180&deg;.</li>
     <li>Ultimate gain K<sub>u</sub> = 1 / |H(j&omega;<sub>180</sub>)| and ultimate period P<sub>u</sub> = 2&pi; / &omega;<sub>180</sub>.</li>
@@ -167,12 +168,12 @@
   <h2>2.4 Control application on the Raspberry Pi</h2>
   <p>The control application is written in Python and runs on the Raspberry Pi&nbsp;5. It has three threads:</p>
   <ul>
-    <li><strong>Control loop</strong> &ndash; runs at a fixed period on a monotonic clock, so timing does not drift. It counts cycles that take longer than T<sub>s</sub> (overruns).</li>
-    <li><strong>Modbus server</strong> &ndash; serves process data and accepts operator commands (pymodbus <a class="cite" href="references.html#ref-pymodbus">[5]</a>).</li>
-    <li><strong>User interface</strong> &ndash; a Tkinter HMI with live plots, or a console log in headless mode (<code>--nogui</code>) when it runs as a systemd service.</li>
+    <li><strong>Control loop</strong> - runs at a fixed period on a monotonic clock, so timing does not drift. It counts cycles that take longer than T<sub>s</sub> (overruns).</li>
+    <li><strong>Modbus server</strong> - serves process data and accepts operator commands (pymodbus <a class="cite" href="references.html#ref-pymodbus">[5]</a>).</li>
+    <li><strong>User interface</strong> - a Tkinter HMI with live plots, or a console log in headless mode (<code>--nogui</code>) when it runs as a systemd service.</li>
   </ul>
   <h3>Discrete PI controller</h3>
-  <div class="equation">I[k] = I[k&minus;1] + (K<sub>p</sub>T<sub>s</sub>/T<sub>i</sub>)&middot;e[k] &nbsp;&nbsp;&nbsp; u[k] = sat<sub>0&ndash;5&nbsp;V</sub>( K<sub>p</sub>&middot;e[k] + I[k] )</div>
+  <div class="equation">I[k] = I[k&minus;1] + (K<sub>p</sub>T<sub>s</sub>/T<sub>i</sub>)&middot;e[k] &nbsp;&nbsp;&nbsp; u[k] = sat<sub>0-5&nbsp;V</sub>( K<sub>p</sub>&middot;e[k] + I[k] )</div>
   <p><em>Anti-windup</em> uses conditional integration: the integral is frozen when the output is saturated and the error would push it further into saturation. Kp and Ti can be changed while the loop runs without a bump in the output, because the integral state is kept. When the operator switches from manual to auto, the integral is initialised to the manual output.</p>
   <h3>Low-pass filter</h3>
   <div class="equation">y[k] = (1 &minus; a)&middot;y[k&minus;1] + a&middot;x[k], &nbsp;&nbsp; a = T<sub>s</sub> / (T<sub>f</sub> + T<sub>s</sub>), &nbsp;&nbsp; T<sub>f</sub> = 0.5 s</div>
@@ -193,10 +194,10 @@
       <tr><td>IR1</td><td>T<sub>out</sub> raw</td><td>&deg;C &times; 100</td><td>read (FC4)</td></tr>
       <tr><td>IR2</td><td>Control signal u</td><td>V &times; 1000</td><td>read (FC4)</td></tr>
       <tr><td>IR3</td><td>Active set point</td><td>&deg;C &times; 100</td><td>read (FC4)</td></tr>
-      <tr><td>IR4</td><td>Heartbeat counter</td><td>0&ndash;65535, wraps</td><td>read (FC4)</td></tr>
+      <tr><td>IR4</td><td>Heartbeat counter</td><td>0-65535, wraps</td><td>read (FC4)</td></tr>
       <tr><td>IR5</td><td>Mode</td><td>1 = auto, 2 = manual</td><td>read (FC4)</td></tr>
-      <tr><td>HR0</td><td>Set point command</td><td>&deg;C &times; 100, clamped to 20&ndash;38 &deg;C</td><td>read/write (FC3/FC6)</td></tr>
-      <tr><td>HR1</td><td>Manual control signal</td><td>V &times; 1000, clamped to 0&ndash;5 V</td><td>read/write (FC3/FC6)</td></tr>
+      <tr><td>HR0</td><td>Set point command</td><td>&deg;C &times; 100, clamped to 20-38 &deg;C</td><td>read/write (FC3/FC6)</td></tr>
+      <tr><td>HR1</td><td>Manual control signal</td><td>V &times; 1000, clamped to 0-5 V</td><td>read/write (FC3/FC6)</td></tr>
       <tr><td>HR2</td><td>Mode command</td><td>1 or 2, otherwise auto</td><td>read/write (FC3/FC6)</td></tr>
     </tbody>
   </table>
@@ -208,7 +209,7 @@
   <h2>2.6 Database application</h2>
   <p>The database application runs on a PC in the site network. Every second it does the following:</p>
   <ol>
-    <li>Reads IR0&ndash;IR5 from each control unit (read-only, FC4).</li>
+    <li>Reads IR0-IR5 from each control unit (read-only, FC4).</li>
     <li>Checks the heartbeat. If the value has not changed in three reads, it logs a warning that the control application has stopped, and it does not store the repeated (stale) sample.</li>
     <li>Adds a UTC timestamp and puts the sample in a local buffer (up to 10&nbsp;000 samples, about 2.8 hours at 1&nbsp;Hz).</li>
     <li>Empties the buffer, oldest sample first, by calling <code>dbo.SaveMeasurement</code> with parameters over TLS. If the database is unavailable, the samples stay in the buffer and are sent when the connection is back.</li>
@@ -270,7 +271,7 @@
         <line class="rw" x1="500" y1="166" x2="870" y2="166"/>
         <text class="cn" x="540" y="186">TemperatureRaw</text><text class="ct" x="860" y="186">DECIMAL(6,2)</text>
         <line class="rw" x1="500" y1="192" x2="870" y2="192"/>
-        <text class="ky" x="510" y="212">CK</text><text class="cn" x="540" y="212">ControlSignal</text><text class="ct" x="860" y="212">DECIMAL(6,3) 0&#8211;5</text>
+        <text class="ky" x="510" y="212">CK</text><text class="cn" x="540" y="212">ControlSignal</text><text class="ct" x="860" y="212">DECIMAL(6,3) 0-5</text>
         <line class="rw" x1="500" y1="218" x2="870" y2="218"/>
         <text class="cn" x="540" y="238">Setpoint</text><text class="ct" x="860" y="238">DECIMAL(6,2)</text>
         <line class="rw" x1="500" y1="244" x2="870" y2="244"/>
@@ -292,13 +293,13 @@
       <!-- View and procedure -->
       <rect class="ob" x="30" y="345" width="330" height="62" rx="8"/>
       <text class="ot" x="195" y="370">MEASUREMENT_DATA (view)</text>
-      <text class="os" x="195" y="392">PROCESS &#8904; MEASUREMENT &#8211; only read path</text>
+      <text class="os" x="195" y="392">PROCESS &#8904; MEASUREMENT - only read path</text>
       <path class="dl" d="M195 196 V343"/>
       <path class="dl" d="M500 260 H440 V376 H362"/>
 
       <rect class="ob" x="500" y="345" width="370" height="62" rx="8"/>
       <text class="ot" x="685" y="370">dbo.SaveMeasurement (procedure)</text>
-      <text class="os" x="685" y="392">INSERT &#8211; only write path, rejects unknown process</text>
+      <text class="os" x="685" y="392">INSERT - only write path, rejects unknown process</text>
       <path class="dl" d="M685 345 V302"/>
 
       <text class="os" x="195" y="440" style="font-weight:600;fill:#1f8a4c">airheater_reader: SELECT on view only</text>
@@ -307,7 +308,7 @@
     <figcaption>Figure 3: ER diagram (crow's foot notation) with the read and write paths and the database users.</figcaption>
   </figure>
   <ul>
-    <li><strong>Integrity:</strong> CHECK constraints reject control signals outside 0&ndash;5&nbsp;V and unknown operating modes. The foreign key ensures that every measurement belongs to a registered process.</li>
+    <li><strong>Integrity:</strong> CHECK constraints reject control signals outside 0-5&nbsp;V and unknown operating modes. The foreign key ensures that every measurement belongs to a registered process.</li>
     <li><strong>Performance:</strong> the composite index <code>IX_MEASUREMENT_Process_Time (ProcessId, MeasurementTimeUtc DESC)</code> covers the dashboard queries for the latest time window.</li>
     <li><strong>Least privilege:</strong> two contained database users, neither of them the server administrator. Their permissions are listed in <a href="#tbl-users">Table&nbsp;4</a>.</li>
   </ul>
@@ -374,7 +375,7 @@
 </main>
 <footer class="site-footer">
   <div class="inner">
-    <span>Air Heater IIoT Control and Monitoring System &ndash; technical documentation</span>
+    <span>Air Heater IIoT Control and Monitoring System - technical documentation</span>
     <span>Last updated December 2026</span>
   </div>
 </footer>
