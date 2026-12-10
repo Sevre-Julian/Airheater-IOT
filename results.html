@@ -36,7 +36,6 @@
   <ol>
     <li><a href="#margins">Frequency response and stability margins</a></li>
     <li><a href="#step">Closed-loop step response</a></li>
-    <li><a href="#control-app">Control application on the Pi</a></li>
     <li><a href="#dashboard">Web dashboard in Azure</a></li>
     <li><a href="#verification">Verification of requirements</a></li>
   </ol>
@@ -80,27 +79,19 @@
   </ul>
 </section>
 
-<section id="control-app">
-  <h2>3.3 Control application on the Pi</h2>
-  <figure>
-    <img src="images/control_app_gui.png" alt="Tkinter control application with process values, operator inputs and live plots of temperature and control signal" width="1000" height="650" loading="lazy">
-    <figcaption>Figure 6: Local HMI on the Raspberry Pi with simulated measurement noise. The plot shows raw and filtered temperature, the set point and the control signal.</figcaption>
-  </figure>
-  <p>With measurement noise (&sigma;&nbsp;=&nbsp;0.1&nbsp;&deg;C), the response oscillates a little more than in the noise-free analysis. The temperature peaks at about 28.3&nbsp;&deg;C before it settles. The filter removes most of the high-frequency noise, so the control signal stays smooth.</p>
-</section>
 
 <section id="dashboard">
-  <h2>3.4 Web dashboard in Azure</h2>
+  <h2>3.3 Web dashboard in Azure</h2>
   <figure>
     <img src="images/webapp_dashboard.png" alt="Web dashboard showing latest temperature, set point, control signal, mode, a trend chart and statistics" width="1150" height="900" loading="lazy">
-    <figcaption>Figure 7: Web dashboard, 30-minute window with two set point steps (28&nbsp;&deg;C and 32&nbsp;&deg;C).</figcaption>
+    <figcaption>Figure 6: Web dashboard, 30-minute window with two set point steps (28&nbsp;&deg;C and 32&nbsp;&deg;C).</figcaption>
   </figure>
-  <p>For the 30-minute window in Figure&nbsp;7, the dashboard shows 1800 stored samples (one per second, no gaps). The mean absolute deviation from the set point is 0.04&nbsp;&deg;C. Both set point steps are tracked without visible overshoot at this time scale.</p>
+  <p>For the 30-minute window in Figure&nbsp;6, the dashboard shows 1800 stored samples (one per second, no gaps). The mean absolute deviation from the set point is 0.04&nbsp;&deg;C. Both set point steps are tracked without visible overshoot at this time scale.</p>
   <p>A screen recording of the running system and an interactive simulation are on the <a href="demo.html">live demo</a> page.</p>
 </section>
 
 <section id="verification">
-  <h2>3.5 Verification of requirements</h2>
+  <h2>3.4 Verification of requirements</h2>
   <div class="table-wrap">
   <table>
     <caption>Table 7: Verification against the requirements in <a href="introduction.html#requirements">Table 1</a></caption>
@@ -108,10 +99,10 @@
     <tbody>
       <tr><td>R1</td><td>Analysis script gives K<sub>u</sub>, P<sub>u</sub>, PI parameters, GM/PM and Bode diagram</td><td class="ok">Passed</td></tr>
       <tr><td>R2-R3</td><td>Step response with simulator, PI and filter as expected (Figure 5)</td><td class="ok">Passed</td></tr>
-      <tr><td>R4</td><td>Control application runs on the Pi 5 with GUI (Figure 6); systemd unit for headless operation</td><td class="ok">Passed</td></tr>
+      <tr><td>R4</td><td>Control application runs on the Pi 5 with GUI; systemd unit for headless operation</td><td class="ok">Passed</td></tr>
       <tr><td>R5</td><td>Database application reads IR0-IR5 from the Pi over the network</td><td class="ok">Passed</td></tr>
       <tr><td>R6</td><td><code>airheater_reader</code> gets "permission denied" on <code>MEASUREMENT</code> but can read the view</td><td class="ok">Passed</td></tr>
-      <tr><td>R7-R8</td><td>Web application in App Service shows live data from Azure SQL (Figure 7)</td><td class="ok">Passed</td></tr>
+      <tr><td>R7-R8</td><td>Web application in App Service shows live data from Azure SQL (Figure 6)</td><td class="ok">Passed</td></tr>
     </tbody>
   </table>
   </div>
